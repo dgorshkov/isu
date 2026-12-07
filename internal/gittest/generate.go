@@ -36,7 +36,7 @@ type Spec struct {
 	// than one that refuses.
 	//
 	// Trunk in a real repository is mostly code, and a commit that touches
-	// nothing under issues/ still has to be walked, so the two costs are
+	// nothing under .isu/ still has to be walked, so the two costs are
 	// separable and worth separating.
 	TouchesIssues int
 	// Prefix is the id prefix. Empty means DefaultPrefix.
@@ -108,7 +108,7 @@ func Generate(t testing.TB, spec Spec) *Repo {
 // importHistory lengthens trunk to spec.Commits, in one git process.
 //
 // The commits that touch an issue flip its state, taking issues in turn and
-// wrapping; the rest write a file outside issues/, which is what most of a real
+// wrapping; the rest write a file outside .isu/, which is what most of a real
 // trunk is. Both have to be walked to answer a question about history, and only
 // one of them costs a blob read, so a fixture that made every commit an issue
 // commit would measure the wrong half.

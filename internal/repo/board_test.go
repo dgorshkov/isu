@@ -132,7 +132,7 @@ func TestLoadBoardOnAnEmptyRepository(t *testing.T) {
 func TestLoadBoardReportsWhatItCouldNotRead(t *testing.T) {
 	r := gittest.New(t).
 		Issue("AR-7f3akq").
-		File("issues/AR-40b1cc/README.md", "no frontmatter here\n").
+		File(".isu/AR-40b1cc/README.md", "no frontmatter here\n").
 		Commit("one good issue and one bad").
 		Branch("isu/AR-7f3akq")
 
@@ -151,7 +151,7 @@ func TestLoadBoardReportsWhatItCouldNotRead(t *testing.T) {
 func TestLoadBoardReportsAFolderThatCannotBeAnID(t *testing.T) {
 	r := gittest.New(t).
 		Issue("AR-7f3akq").
-		File("issues/not an id/README.md", "---\nschema: 1\n---\n").
+		File(".isu/not an id/README.md", "---\nschema: 1\n---\n").
 		Commit("a folder nobody can name")
 
 	board, err := open(t, r).LoadBoard(t.Context(), repo.BoardSpec{Trunk: gittest.DefaultBranch})

@@ -35,7 +35,7 @@ func TestResolveFlipsTheStateAndWritesTheTrailer(t *testing.T) {
 	require.Equal(t, "isu/ISU-openly", written.Branch)
 	require.NotEmpty(t, written.Commit)
 
-	require.Contains(t, r.ReadFile("issues/ISU-openly/README.md"), "state: resolved")
+	require.Contains(t, r.ReadFile(".isu/ISU-openly/README.md"), "state: resolved")
 	require.Equal(t, "resolve ISU-openly", r.Git("log", "-1", "--format=%s"))
 	require.Contains(t, r.Git("log", "-1", "--format=%b"),
 		model.ResolvesTrailer+": ISU-openly")
@@ -91,15 +91,15 @@ func TestResolveOnAFreshlyClaimedIssueWritesOnlyTheTrailer(t *testing.T) {
 	isu(t, r.Dir(), "claim", "ISU-openly").ok(t)
 	r.Checkout("isu/ISU-openly")
 
-	before := r.ReadFile("issues/ISU-openly/README.md")
+	before := r.ReadFile(".isu/ISU-openly/README.md")
 
 	isu(t, r.Dir(), "resolve", "ISU-openly").ok(t)
 
 	// The claim already wrote resolved, so what resolve adds is the link — and
 	// the code beside it, which this branch deliberately does not have. A
-	// branch that resolves an issue and changes nothing outside issues/ is
+	// branch that resolves an issue and changes nothing outside .isu/ is
 	// M5-S3's to reject, not this command's.
-	require.Equal(t, before, r.ReadFile("issues/ISU-openly/README.md"))
+	require.Equal(t, before, r.ReadFile(".isu/ISU-openly/README.md"))
 	require.Contains(t, r.Git("log", "-1", "--format=%b"), model.ResolvesTrailer)
 	require.Empty(t, r.Git("show", "--stat", "--format=", "HEAD"),
 		"the commit changes no file at all, and the trailer is its whole payload")
@@ -171,7 +171,7 @@ func TestResolveAnIssueTheWorkingTreeDoesNotHave(t *testing.T) {
 	got := isu(t, r.Dir(), "resolve", "ISU-nobody")
 
 	require.Equal(t, 1, got.code)
-	require.Contains(t, got.stderr, "issues/ISU-nobody/README.md")
+	require.Contains(t, got.stderr, ".isu/ISU-nobody/README.md")
 }
 
 func TestDropWritesTheReasonAndTheResolution(t *testing.T) {
@@ -185,7 +185,7 @@ func TestDropWritesTheReasonAndTheResolution(t *testing.T) {
 
 	require.NotEmpty(t, written.Commit)
 
-	file := r.ReadFile("issues/ISU-openly/README.md")
+	file := r.ReadFile(".isu/ISU-openly/README.md")
 	require.Contains(t, file, "state: dropped")
 	require.Contains(t, file, "reason: the platform does this for us now")
 	require.Contains(t, file, "resolution: works-as-intended")

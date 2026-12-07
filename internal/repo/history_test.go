@@ -2,6 +2,7 @@ package repo_test
 
 import (
 	"sort"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -67,15 +68,15 @@ func TestLoadHistoryRecordsAResolveAndItsRevert(t *testing.T) {
 	require.False(t, entries[2].Terminal())
 }
 
-// issues/README.md is a file explaining the directory, and a folder nobody can
+// .isu/README.md is a file explaining the directory, and a folder nobody can
 // name is not an issue. Neither belongs in a history keyed by id.
 func TestLoadHistoryIgnoresWhatIsNotAnIssue(t *testing.T) {
 	r := gittest.New(t).
 		Issue("AR-7f3akq").
-		File("issues/README.md", "# how this directory works\n").
-		File("issues/not an id/README.md", "---\nschema: 1\n---\n").
+		File(".isu/README.md", "# how this directory works\n").
+		File(".isu/not an id/README.md", "---\nschema: 1\n---\n").
 		Commit("an issue and some decoys").
-		File("issues/README.md", "# rewritten\n").
+		File(".isu/README.md", "# rewritten\n").
 		Commit("edit the directory's own readme")
 
 	history, err := open(t, r).LoadHistory(t.Context(), gittest.DefaultBranch)
@@ -186,7 +187,7 @@ func TestLoadHistoryDatesAChangeFromTheCommitThatLandedIt(t *testing.T) {
 // issues a file became, and a wrong guess silently rewrites somebody's history.
 func TestLoadHistoryDoesNotFollowARename(t *testing.T) {
 	r := gittest.New(t).Issue("AR-7f3akq").Commit("add AR-7f3akq")
-	r.Git("mv", "issues/AR-7f3akq", "issues/AR-40b1cc")
+	r.Git("mv", ".isu/AR-7f3akq", ".isu/AR-40b1cc")
 	r.Commit("move the folder")
 
 	history, err := open(t, r).LoadHistory(t.Context(), gittest.DefaultBranch)
@@ -199,7 +200,7 @@ func TestLoadHistoryDoesNotFollowARename(t *testing.T) {
 func TestLoadHistoryRecordsADeletedIssue(t *testing.T) {
 	r := gittest.New(t).
 		Issue("AR-7f3akq").Commit("add AR-7f3akq")
-	r.Git("rm", "-r", "--quiet", "issues/AR-7f3akq")
+	r.Git("rm", "-r", "--quiet", ".isu/AR-7f3akq")
 	r.Commit("delete AR-7f3akq")
 
 	history, err := open(t, r).LoadHistory(t.Context(), gittest.DefaultBranch)
@@ -263,8 +264,8 @@ func TestLoadHistoryRefusesARefThatIsNotThere(t *testing.T) {
 func TestLoadHistorySkipsABlobItCannotParse(t *testing.T) {
 	r := gittest.New(t).
 		Issue("AR-7f3akq").Commit("add AR-7f3akq").
-		WriteFile("issues/AR-7f3akq/README.md", "this was never an issue\n")
-	r.Git("add", "--", "issues/AR-7f3akq/README.md")
+		WriteFile(".isu/AR-7f3akq/README.md", "this was never an issue\n")
+	r.Git("add", "--", ".isu/AR-7f3akq/README.md")
 	r.Commit("break AR-7f3akq").
 		Issue("AR-7f3akq", gittest.State("resolved")).Commit("resolve AR-7f3akq")
 
@@ -286,4 +287,47 @@ func TestLoadHistorySpawnsTwoProcessesWhateverTheIssueCount(t *testing.T) {
 		require.Len(t, history, issues)
 		require.Equal(t, int64(2), loader.Processes(), "%d issues", issues)
 	}
+}
+
+// Issues lived in issues/ before they lived in .isu/. The move is a change of
+// address and not of state: what trunk said before it is still what trunk said,
+// so a resolve and a reopen from before the move survive it, and the move itself
+// is no entry at all.
+func TestLoadHistoryReadsAcrossTheMoveOutOfTheLegacyDirectory(t *testing.T) {
+	r := gittest.New(t).Issue("AR-7f3akq")
+	r.Git("mv", ".isu", "issues")
+	r.Commit("add, where issues used to live")
+	added := r.Head()
+
+	open1 := r.ReadFile("issues/AR-7f3akq/README.md")
+	r.File("issues/AR-7f3akq/README.md",
+		strings.Replace(open1, "state: open", "state: resolved", 1)).Commit("resolve")
+	resolved := r.Head()
+
+	r.Git("mv", "issues", ".isu")
+	r.Commit("move the issues")
+
+	history, err := open(t, r).LoadHistory(t.Context(), gittest.DefaultBranch)
+	require.NoError(t, err)
+
+	require.Equal(t, []string{"open", "resolved"}, states(t, history, "AR-7f3akq"))
+
+	entries := history["AR-7f3akq"]
+	require.Equal(t, []string{added, resolved},
+		[]string{entries[0].Commit, entries[1].Commit},
+		"the move changed no state, so the dates stay where they were")
+}
+
+// A folder deleted from the legacy directory and not moved was removed.
+func TestLoadHistoryRecordsADeletionFromTheLegacyDirectory(t *testing.T) {
+	r := gittest.New(t).Issue("AR-7f3akq")
+	r.Git("mv", ".isu", "issues")
+	r.Commit("add")
+	r.Git("rm", "-r", "--quiet", "issues/AR-7f3akq")
+	r.Commit("delete")
+
+	history, err := open(t, r).LoadHistory(t.Context(), gittest.DefaultBranch)
+	require.NoError(t, err)
+
+	require.Equal(t, []string{"open", "removed"}, states(t, history, "AR-7f3akq"))
 }

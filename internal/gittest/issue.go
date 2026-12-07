@@ -7,7 +7,7 @@ import (
 )
 
 // issuesDir is where issues live in every repository isu understands.
-const issuesDir = "issues"
+const issuesDir = ".isu"
 
 // IssueOption changes what Issue writes. The zero set of options produces a
 // valid open chore, which is the smallest issue the schema in the plan accepts:
@@ -73,7 +73,7 @@ func (s *issueSpec) render() string {
 	return b.String()
 }
 
-// Issue writes issues/<id>/README.md and stages it, along with any comments and
+// Issue writes .isu/<id>/README.md and stages it, along with any comments and
 // attachments the options asked for. It does not commit: what is on disk, what
 // is in the index and what is in a commit are three different questions, and
 // M2-S3 tests all three.

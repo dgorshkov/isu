@@ -62,7 +62,7 @@ func TestLogRawCarriesTheObjectIdOfEveryChange(t *testing.T) {
 	r.Issue("AR-7f3akq", gittest.State("resolved")).Commit("resolve AR-7f3akq")
 
 	commits, err := open(t, r).Log(t.Context(), gitx.LogSpec{
-		Rev: "HEAD", Raw: true, Reverse: true, Paths: []string{"issues"},
+		Rev: "HEAD", Raw: true, Reverse: true, Paths: []string{".isu"},
 	})
 	require.NoError(t, err)
 	require.Len(t, commits, 2)
@@ -71,7 +71,7 @@ func TestLogRawCarriesTheObjectIdOfEveryChange(t *testing.T) {
 	require.Equal(t, first, added.OID)
 	require.Len(t, added.Changes, 1)
 	require.Equal(t, "A", added.Changes[0].Status)
-	require.Equal(t, "issues/AR-7f3akq/README.md", added.Changes[0].Path)
+	require.Equal(t, ".isu/AR-7f3akq/README.md", added.Changes[0].Path)
 	require.Len(t, added.Changes[0].NewOID, 40, "the object id is what the batch read is fed")
 	require.Equal(t, "0000000000000000000000000000000000000000", added.Changes[0].OldOID)
 
@@ -100,7 +100,7 @@ func TestLogFirstParentAttributesAMergeToTrunkAndNotToTheBranch(t *testing.T) {
 	merge := r.Head()
 
 	g := open(t, r)
-	spec := gitx.LogSpec{Rev: "HEAD", Raw: true, Paths: []string{"issues"}}
+	spec := gitx.LogSpec{Rev: "HEAD", Raw: true, Paths: []string{".isu"}}
 
 	plain, err := g.Log(t.Context(), spec)
 	require.NoError(t, err)
@@ -116,18 +116,18 @@ func TestLogFirstParentAttributesAMergeToTrunkAndNotToTheBranch(t *testing.T) {
 	require.Len(t, firstParent[0].Changes, 1,
 		"the merge reports the change it brought in, which a merge shows only under --first-parent")
 	require.Equal(t, "M", firstParent[0].Changes[0].Status)
-	require.Equal(t, "issues/AR-7f3akq/README.md", firstParent[0].Changes[0].Path)
+	require.Equal(t, ".isu/AR-7f3akq/README.md", firstParent[0].Changes[0].Path)
 }
 
 // Renames are deliberately not followed, so a moved issue folder is a delete
 // and an add rather than one file with two names. See M2-S4.
 func TestLogDoesNotDetectRenames(t *testing.T) {
 	r := gittest.New(t).Issue("AR-7f3akq").Commit("add AR-7f3akq")
-	r.Git("mv", "issues/AR-7f3akq", "issues/AR-40b1cc")
+	r.Git("mv", ".isu/AR-7f3akq", ".isu/AR-40b1cc")
 	r.Commit("move the folder")
 
 	commits, err := open(t, r).Log(t.Context(), gitx.LogSpec{
-		Rev: "HEAD", Raw: true, Paths: []string{"issues"},
+		Rev: "HEAD", Raw: true, Paths: []string{".isu"},
 	})
 	require.NoError(t, err)
 
@@ -137,12 +137,12 @@ func TestLogDoesNotDetectRenames(t *testing.T) {
 	}
 
 	require.Equal(t, map[string]string{
-		"issues/AR-7f3akq/README.md": "D",
-		"issues/AR-40b1cc/README.md": "A",
+		".isu/AR-7f3akq/README.md": "D",
+		".isu/AR-40b1cc/README.md": "A",
 	}, statuses)
 
 	for _, c := range commits[0].Changes {
-		require.Equal(t, c.Path == "issues/AR-7f3akq/README.md", c.Deleted())
+		require.Equal(t, c.Path == ".isu/AR-7f3akq/README.md", c.Deleted())
 	}
 }
 

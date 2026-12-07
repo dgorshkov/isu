@@ -130,7 +130,7 @@ func TestReadyExcludesAnIssueTrunkCannotDecode(t *testing.T) {
 	t.Parallel()
 
 	r := configured(t).
-		File("issues/ISU-broken/README.md", "not an issue\n").
+		File(".isu/ISU-broken/README.md", "not an issue\n").
 		Commit("a half-written issue")
 
 	require.Empty(t, readyIDs(t, r.Dir()),

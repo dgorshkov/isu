@@ -36,7 +36,7 @@ func TestCommentAppendsAFileAndShowRendersIt(t *testing.T) {
 		"<date>-<author>-<nn>.md, with the author slugged into a legal file name")
 
 	require.Equal(t, "It happens on Safari too.\n",
-		r.ReadFile("issues/ISU-openly/comments/"+name))
+		r.ReadFile(".isu/ISU-openly/comments/"+name))
 
 	// Commenting is one command and the result renders.
 	payload := decode[ShowPayload](t, isu(t, r.Dir(), "--json", "show", "ISU-openly").ok(t))
@@ -96,10 +96,10 @@ func TestACommentDoesNotTouchTheIssue(t *testing.T) {
 
 	isu(t, r.Dir(), "comment", "ISU-openly", "-m", "a note").ok(t)
 
-	_, err := r.Try("diff", "--exit-code", "--", "issues/ISU-openly/README.md")
+	_, err := r.Try("diff", "--exit-code", "--", ".isu/ISU-openly/README.md")
 	require.NoError(t, err, "commenting rewrites no part of the issue itself")
 
-	_, err = r.Try("diff", "--cached", "--exit-code", "--", "issues/ISU-openly/README.md")
+	_, err = r.Try("diff", "--cached", "--exit-code", "--", ".isu/ISU-openly/README.md")
 	require.NoError(t, err)
 }
 

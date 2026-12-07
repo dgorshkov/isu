@@ -28,13 +28,13 @@ func TestLsTreeReturnsObjectIdsAndPaths(t *testing.T) {
 		byPath[e.Path] = e
 	}
 
-	readme := byPath["issues/AR-7f3akq/README.md"]
+	readme := byPath[".isu/AR-7f3akq/README.md"]
 	require.Equal(t, "blob", readme.Type)
 	require.Len(t, readme.OID, 40, "the object id is what the fast read path is fed")
 	require.Equal(t, "100644", readme.Mode)
 
-	require.Contains(t, byPath, "issues/AR-7f3akq/repro.har")
-	require.Contains(t, byPath, "issues/AR-40b1cc/README.md")
+	require.Contains(t, byPath, ".isu/AR-7f3akq/repro.har")
+	require.Contains(t, byPath, ".isu/AR-40b1cc/README.md")
 	require.Contains(t, byPath, "README.md")
 }
 
@@ -43,7 +43,7 @@ func TestLsTreeLongCarriesTheSizeOfEveryBlob(t *testing.T) {
 		Issue("AR-7f3akq", gittest.Attachment("repro.har", "0123456789")).
 		Commit("an issue with something beside it")
 
-	entries, err := open(t, r).LsTreeLong(t.Context(), "HEAD", "issues")
+	entries, err := open(t, r).LsTreeLong(t.Context(), "HEAD", ".isu")
 	require.NoError(t, err)
 
 	sizes := map[string]int64{}
@@ -51,13 +51,13 @@ func TestLsTreeLongCarriesTheSizeOfEveryBlob(t *testing.T) {
 		sizes[e.Path] = e.Size
 	}
 
-	require.EqualValues(t, 10, sizes["issues/AR-7f3akq/repro.har"],
+	require.EqualValues(t, 10, sizes[".isu/AR-7f3akq/repro.har"],
 		"the attachment cap in M5-S2 has no other source, and reading every "+
 			"attachment to measure it would be the slow read path over the "+
 			"largest files in the repository")
-	require.Positive(t, sizes["issues/AR-7f3akq/README.md"])
+	require.Positive(t, sizes[".isu/AR-7f3akq/README.md"])
 
-	plain, err := open(t, r).LsTree(t.Context(), "HEAD", "issues")
+	plain, err := open(t, r).LsTree(t.Context(), "HEAD", ".isu")
 	require.NoError(t, err)
 	require.Zero(t, plain[0].Size, "the read path does not ask git for sizes")
 }
@@ -91,11 +91,11 @@ func TestLsTreeLimitsItselfToThePathsItIsGiven(t *testing.T) {
 		File("docs/guide.md", "hello\n").
 		Commit("an issue and a doc")
 
-	entries, err := open(t, r).LsTree(t.Context(), "HEAD", "issues")
+	entries, err := open(t, r).LsTree(t.Context(), "HEAD", ".isu")
 	require.NoError(t, err)
 
 	for _, e := range entries {
-		require.True(t, strings.HasPrefix(e.Path, "issues/"), "found %s", e.Path)
+		require.True(t, strings.HasPrefix(e.Path, ".isu/"), "found %s", e.Path)
 	}
 	require.NotEmpty(t, entries)
 }
@@ -123,7 +123,7 @@ func TestCatFileBatchStreamsTheObjectsItIsFed(t *testing.T) {
 
 	g := open(t, r)
 
-	entries, err := g.LsTree(t.Context(), "HEAD", "issues")
+	entries, err := g.LsTree(t.Context(), "HEAD", ".isu")
 	require.NoError(t, err)
 
 	oids := make([]string, 0, len(entries))
@@ -160,7 +160,7 @@ func TestCatFileBatchSurvivesABlobContainingTheBatchDelimiter(t *testing.T) {
 
 	g := open(t, r)
 
-	entries, err := g.LsTree(t.Context(), "HEAD", "issues")
+	entries, err := g.LsTree(t.Context(), "HEAD", ".isu")
 	require.NoError(t, err)
 
 	oids := make([]string, 0, len(entries))
@@ -219,7 +219,7 @@ func TestCatFileBatchStopsWhenTheCallbackFails(t *testing.T) {
 
 	g := open(t, r)
 
-	entries, err := g.LsTree(t.Context(), "HEAD", "issues")
+	entries, err := g.LsTree(t.Context(), "HEAD", ".isu")
 	require.NoError(t, err)
 
 	oids := make([]string, 0, len(entries))
@@ -300,10 +300,10 @@ func TestDiffNameOnlyListsTheFilesThatChanged(t *testing.T) {
 
 	names, err := open(t, r).DiffNameOnly(t.Context(), base, "HEAD")
 	require.NoError(t, err)
-	require.ElementsMatch(t, []string{"cmd/fix.go", "issues/AR-7f3akq/README.md"}, names)
+	require.ElementsMatch(t, []string{"cmd/fix.go", ".isu/AR-7f3akq/README.md"}, names)
 
 	// M5-S3's evidence check asks exactly this question: did anything outside
-	// issues/ change?
+	// .isu/ change?
 	outside, err := open(t, r).DiffNameOnly(t.Context(), base, "HEAD", "cmd")
 	require.NoError(t, err)
 	require.Equal(t, []string{"cmd/fix.go"}, outside)
@@ -330,7 +330,7 @@ func TestDiffTreeCarriesTheObjectIdOfEveryChange(t *testing.T) {
 		Checkout(gittest.DefaultBranch)
 
 	changes, err := open(t, r).DiffTree(
-		t.Context(), gittest.DefaultBranch, "isu/AR-7f3akq", "issues")
+		t.Context(), gittest.DefaultBranch, "isu/AR-7f3akq", ".isu")
 	require.NoError(t, err)
 
 	byPath := map[string]gitx.Change{}
@@ -340,23 +340,23 @@ func TestDiffTreeCarriesTheObjectIdOfEveryChange(t *testing.T) {
 
 	require.Len(t, byPath, 2, "the issue neither side touched is not a change")
 
-	resolved := byPath["issues/AR-7f3akq/README.md"]
+	resolved := byPath[".isu/AR-7f3akq/README.md"]
 	require.Equal(t, "M", resolved.Status)
 	require.Len(t, resolved.NewOID, 40)
 	require.NotEqual(t, resolved.OldOID, resolved.NewOID)
 	require.False(t, resolved.Deleted())
 
-	require.Equal(t, "A", byPath["issues/AR-39ka2p/README.md"].Status)
+	require.Equal(t, "A", byPath[".isu/AR-39ka2p/README.md"].Status)
 }
 
 func TestDiffTreeReportsADeletion(t *testing.T) {
 	r := gittest.New(t).
 		Issue("AR-7f3akq").Commit("add AR-7f3akq").
 		Branch("tidy").Checkout("tidy")
-	r.Git("rm", "-r", "--quiet", "issues/AR-7f3akq")
+	r.Git("rm", "-r", "--quiet", ".isu/AR-7f3akq")
 	r.Commit("delete AR-7f3akq").Checkout(gittest.DefaultBranch)
 
-	changes, err := open(t, r).DiffTree(t.Context(), gittest.DefaultBranch, "tidy", "issues")
+	changes, err := open(t, r).DiffTree(t.Context(), gittest.DefaultBranch, "tidy", ".isu")
 	require.NoError(t, err)
 	require.Len(t, changes, 1)
 	require.True(t, changes[0].Deleted())
@@ -384,15 +384,15 @@ func TestShowReturnsBlobBytes(t *testing.T) {
 		Issue("AR-7f3akq", gittest.Body("the body\n")).
 		Commit("add AR-7f3akq")
 
-	data, err := open(t, r).Show(t.Context(), "HEAD:issues/AR-7f3akq/README.md")
+	data, err := open(t, r).Show(t.Context(), "HEAD:.isu/AR-7f3akq/README.md")
 	require.NoError(t, err)
-	require.Equal(t, r.ReadFile("issues/AR-7f3akq/README.md"), string(data))
+	require.Equal(t, r.ReadFile(".isu/AR-7f3akq/README.md"), string(data))
 }
 
 func TestShowReportsAnUnknownObject(t *testing.T) {
 	r := gittest.New(t).Issue("AR-7f3akq").Commit("add AR-7f3akq")
 
-	_, err := open(t, r).Show(t.Context(), "HEAD:issues/AR-40b1cc/README.md")
+	_, err := open(t, r).Show(t.Context(), "HEAD:.isu/AR-40b1cc/README.md")
 	require.Error(t, err)
 }
 

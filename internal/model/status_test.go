@@ -193,7 +193,7 @@ func TestABranchThatDeletedTheIssueDoesNotTakeItOffTheBoard(t *testing.T) {
 		Issue("ISU-7f3akq").Commit("report ISU-7f3akq").
 		Branch("wip").Checkout("wip")
 
-	r.Git("rm", "--quiet", "-r", "--", "issues/ISU-7f3akq")
+	r.Git("rm", "--quiet", "-r", "--", ".isu/ISU-7f3akq")
 	r.Commit("delete the folder").Checkout(gittest.DefaultBranch)
 
 	board := derive(t, r)

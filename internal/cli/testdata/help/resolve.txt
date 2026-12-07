@@ -11,7 +11,7 @@ merge collapses authorship, but it does not touch the file.
 
 Resolving an issue a claim already flipped writes no change to the file at all,
 and that is correct: what this adds is the link, and the code beside it. A
-branch that resolves an issue and changes nothing outside issues/ is what the
+branch that resolves an issue and changes nothing outside .isu/ is what the
 evidence check in M5-S3 exists to reject.
 
 Usage:

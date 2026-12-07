@@ -47,7 +47,7 @@ func TestNewTokenReportsAFailureToReadRandomness(t *testing.T) {
 	require.ErrorIs(t, err, empty)
 }
 
-// Generating an id needs neither the network nor a read of issues/.
+// Generating an id needs neither the network nor a read of .isu/.
 //
 // The proof is in two halves, because "it did not read anything" is not
 // something a return value can say. First: with the randomness pinned, the id
@@ -207,7 +207,7 @@ func fiveThousandIssues(t *testing.T) string {
 	t.Helper()
 
 	root := t.TempDir()
-	issues := filepath.Join(root, "issues")
+	issues := filepath.Join(root, ".isu")
 
 	if err := os.Mkdir(issues, 0o755); err != nil {
 		t.Fatalf("building the fixture: %v", err)

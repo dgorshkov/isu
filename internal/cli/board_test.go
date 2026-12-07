@@ -139,7 +139,7 @@ func TestBoardRendersAnIssueTrunkCannotDecode(t *testing.T) {
 	t.Parallel()
 
 	r := configured(t).
-		File("issues/ISU-broken/README.md", "this file has no frontmatter at all\n").
+		File(".isu/ISU-broken/README.md", "this file has no frontmatter at all\n").
 		Commit("write a half-written issue")
 
 	got := isu(t, r.Dir(), "board").ok(t)
@@ -151,7 +151,7 @@ func TestBoardRendersAnIssueTrunkCannotDecode(t *testing.T) {
 
 	payload := decode[BoardPayload](t, isu(t, r.Dir(), "--json", "board").ok(t))
 	require.NotNil(t, payload.Groups[0].Issues[0].Broken)
-	require.Equal(t, "issues/ISU-broken/README.md", payload.Groups[0].Issues[0].Broken.Path)
+	require.Equal(t, ".isu/ISU-broken/README.md", payload.Groups[0].Issues[0].Broken.Path)
 }
 
 func TestBoardOnARefOtherThanTrunk(t *testing.T) {

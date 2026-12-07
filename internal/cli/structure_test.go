@@ -47,7 +47,7 @@ func TestAnIssueThatDoesNotSatisfyTheSchemaFails(t *testing.T) {
 	require.Equal(t, "schema", found.Check)
 	require.Equal(t, "fail", found.Severity)
 	require.Equal(t, "ISU-7f3akq", found.ID)
-	require.Equal(t, "issues/ISU-7f3akq/README.md", found.Path)
+	require.Equal(t, ".isu/ISU-7f3akq/README.md", found.Path)
 	require.Contains(t, found.Message, "owner: required")
 }
 
@@ -68,7 +68,7 @@ func TestAnIssueFileNothingCanDecodeFails(t *testing.T) {
 	t.Parallel()
 
 	r := configured(t).
-		File("issues/ISU-7f3akq/README.md", "there is no frontmatter here at all\n").
+		File(".isu/ISU-7f3akq/README.md", "there is no frontmatter here at all\n").
 		Commit("write something that is not an issue")
 
 	found := only(t, rules(t, r))
@@ -121,7 +121,7 @@ func TestAnIssueOnlyTheBranchCannotDecodeIsReportedAgainstTheBranch(t *testing.T
 	r := configured(t).
 		Issue("ISU-7f3akq").Commit("report ISU-7f3akq").
 		Branch("topic").Checkout("topic").
-		File("issues/ISU-7f3akq/README.md", "there is no frontmatter here\n").
+		File(".isu/ISU-7f3akq/README.md", "there is no frontmatter here\n").
 		Commit("break it on the branch").
 		Checkout(gittest.DefaultBranch)
 
@@ -318,7 +318,7 @@ func TestAnAttachmentOverTheCapFails(t *testing.T) {
 
 	require.Equal(t, "attachments", found.Check)
 	require.Equal(t, "ISU-7f3akq", found.ID)
-	require.Equal(t, "issues/ISU-7f3akq/repro.har", found.Path)
+	require.Equal(t, ".isu/ISU-7f3akq/repro.har", found.Path)
 	require.Contains(t, found.Message, "64 bytes")
 	require.Contains(t, found.Message, "attachment_max_bytes is 16")
 }
@@ -379,7 +379,7 @@ func TestTheWorktreeRunReadsWhatIsAboutToBeCommitted(t *testing.T) {
 
 	r := configured(t)
 
-	r.WriteFile("issues/ISU-7f3akq/README.md", brokenIssue)
+	r.WriteFile(".isu/ISU-7f3akq/README.md", brokenIssue)
 
 	require.Empty(t, rules(t, r).Findings, "nothing is committed, so no ref says anything")
 
@@ -392,12 +392,12 @@ func TestTheWorktreeRunDoesNotRefuseTheCommitThatFixesTheProblem(t *testing.T) {
 	t.Parallel()
 
 	r := configured(t).
-		File("issues/ISU-7f3akq/README.md", brokenIssue).
+		File(".isu/ISU-7f3akq/README.md", brokenIssue).
 		Commit("commit something broken")
 
 	require.Len(t, rules(t, r).Findings, 1, "the ref says it is broken, and it is")
 
-	r.WriteFile("issues/ISU-7f3akq/README.md", fixedIssue)
+	r.WriteFile(".isu/ISU-7f3akq/README.md", fixedIssue)
 
 	require.Empty(t, rules(t, r, "--worktree").Findings,
 		"a hook that read the ref here would refuse the commit that fixes it")

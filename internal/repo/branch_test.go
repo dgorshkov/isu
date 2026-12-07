@@ -29,7 +29,7 @@ func TestLoadBranchReadsWhatEachCommitDidToWhichIssue(t *testing.T) {
 	require.Len(t, branch.Commits, 2, "the branch's own commits, oldest first")
 	require.Equal(t, "claim ISU-7f3akq", branch.Commits[0].Subject)
 	require.Equal(t, "alice", branch.Commits[0].Author.Name)
-	require.Equal(t, []string{"issues/ISU-7f3akq/README.md", "login.go"}, branch.Paths)
+	require.Equal(t, []string{".isu/ISU-7f3akq/README.md", "login.go"}, branch.Paths)
 
 	edits := branch.Commits[0].Edits
 	require.Len(t, edits, 1)
@@ -114,7 +114,7 @@ func TestABranchThatRemovesAnIssueFolder(t *testing.T) {
 		Issue("ISU-7f3akq").Commit("report ISU-7f3akq").
 		Branch("topic").Checkout("topic")
 
-	r.Git("rm", "--quiet", "-r", "issues/ISU-7f3akq")
+	r.Git("rm", "--quiet", "-r", ".isu/ISU-7f3akq")
 	r.Commit("take it away again")
 	r.Checkout(gittest.DefaultBranch)
 
@@ -134,7 +134,7 @@ func TestABranchCarryingAnUnreadableIssueLoadsAnyway(t *testing.T) {
 	r := gittest.New(t).
 		Issue("ISU-7f3akq").Commit("report ISU-7f3akq").
 		Branch("topic").Checkout("topic").
-		File("issues/ISU-7f3akq/README.md", "there is no frontmatter here\n").
+		File(".isu/ISU-7f3akq/README.md", "there is no frontmatter here\n").
 		Commit("break it").
 		Checkout(gittest.DefaultBranch)
 
@@ -179,7 +179,7 @@ func TestAnUnreadableFileIsOnlyDecodedOnce(t *testing.T) {
 	r := gittest.New(t).
 		Issue("ISU-7f3akq").Commit("report ISU-7f3akq").
 		Branch("topic").Checkout("topic").
-		File("issues/ISU-7f3akq/README.md", "there is no frontmatter here\n").
+		File(".isu/ISU-7f3akq/README.md", "there is no frontmatter here\n").
 		Commit("break it").
 		Issue("ISU-7f3akq", gittest.Title("Fixed again")).
 		Commit("put it back").

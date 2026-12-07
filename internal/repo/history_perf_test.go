@@ -99,7 +99,7 @@ func BenchmarkLoadBoardByTrunkDepth(b *testing.B) {
 
 // deepFixture builds a repository whose trunk is the given number of commits
 // long, a fifth of them changing an issue — trunk in a repository using isu is
-// mostly code, and a commit that touches nothing under issues/ still has to be
+// mostly code, and a commit that touches nothing under .isu/ still has to be
 // walked.
 func deepFixture(b *testing.B, commits, branches int) *repo.Repo {
 	b.Helper()

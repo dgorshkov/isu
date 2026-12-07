@@ -15,7 +15,7 @@ func TestLoadFilesReadsWhatLivesBesideAnIssueAndItsSizes(t *testing.T) {
 			gittest.Attachment("repro.har", "0123456789"),
 			gittest.Comment("2026-08-24-support-01.md", "it happens on Firefox too\n")).
 		Issue("ISU-40b1cc").
-		File("issues/README.md", "the issues live here\n").
+		File(".isu/README.md", "the issues live here\n").
 		Commit("report two issues")
 
 	files, err := open(t, r).LoadFiles(t.Context(), gittest.DefaultBranch)
@@ -29,13 +29,13 @@ func TestLoadFilesReadsWhatLivesBesideAnIssueAndItsSizes(t *testing.T) {
 	}
 
 	require.Equal(t, []string{"comments/2026-08-24-support-01.md", "repro.har"}, names,
-		"the README is the issue, not something beside it, and issues/README.md "+
+		"the README is the issue, not something beside it, and .isu/README.md "+
 			"is not an issue at all")
 
 	attachments := files.Attachments("ISU-7f3akq")
 	require.Len(t, attachments, 1, "a comment is prose isu wrote, not an attachment")
 	require.Equal(t, "repro.har", attachments[0].Name)
-	require.Equal(t, "issues/ISU-7f3akq/repro.har", attachments[0].Path)
+	require.Equal(t, ".isu/ISU-7f3akq/repro.har", attachments[0].Path)
 	require.Equal(t, "ISU-7f3akq", attachments[0].ID)
 	require.EqualValues(t, 10, attachments[0].Size)
 
@@ -65,7 +65,7 @@ func TestLoadFilesSkipsWhatIsNotABlob(t *testing.T) {
 		Commit("report ISU-7f3akq")
 
 	r.Git("-c", "protocol.file.allow=always", "submodule", "--quiet", "add",
-		inner.Dir(), "issues/ISU-7f3akq/vendor")
+		inner.Dir(), ".isu/ISU-7f3akq/vendor")
 	r.Commit("vendor something inside the issue")
 
 	files, err := open(t, r).LoadFiles(t.Context(), gittest.DefaultBranch)
@@ -88,9 +88,9 @@ func TestLoadWorktreeFilesReadsWhatIsOnDiskAndNotWhatIsCommitted(t *testing.T) {
 		Issue("ISU-7f3akq", gittest.Attachment("repro.har", "0123456789")).
 		Commit("report ISU-7f3akq")
 
-	r.WriteFile("issues/ISU-7f3akq/decision.md", "we measured it\n")
-	r.WriteFile("issues/ISU-7f3akq/comments/2026-08-24-support-01.md", "it happens here too\n")
-	r.WriteFile("issues/README.md", "the issues live here\n")
+	r.WriteFile(".isu/ISU-7f3akq/decision.md", "we measured it\n")
+	r.WriteFile(".isu/ISU-7f3akq/comments/2026-08-24-support-01.md", "it happens here too\n")
+	r.WriteFile(".isu/README.md", "the issues live here\n")
 
 	loader := open(t, r)
 
@@ -112,19 +112,19 @@ func TestLoadWorktreeFilesReadsWhatIsOnDiskAndNotWhatIsCommitted(t *testing.T) {
 	attachments := files.Attachments("ISU-7f3akq")
 	require.Len(t, attachments, 2)
 	require.EqualValues(t, 10, attachments[1].Size)
-	require.Equal(t, "issues/ISU-7f3akq/repro.har", attachments[1].Path)
+	require.Equal(t, ".isu/ISU-7f3akq/repro.har", attachments[1].Path)
 }
 
 func TestLoadWorktreeFilesSkipsWhatGitWouldNotTrack(t *testing.T) {
 	r := gittest.New(t).
-		File(".gitignore", "issues/*/*.log\nissues/ISU-40b1cc/\n").
+		File(".gitignore", ".isu/*/*.log\n.isu/ISU-40b1cc/\n").
 		Issue("ISU-7f3akq", gittest.Attachment("repro.har", "{}\n")).
 		Commit("report ISU-7f3akq")
 
-	r.WriteFile("issues/ISU-7f3akq/debug.log", "noise\n")
-	r.WriteFile("issues/ISU-40b1cc/README.md", "not tracked\n")
-	r.WriteFile("issues/ISU-40b1cc/repro.har", "{}\n")
-	r.WriteFile("issues/not an id/README.md", "not an issue either\n")
+	r.WriteFile(".isu/ISU-7f3akq/debug.log", "noise\n")
+	r.WriteFile(".isu/ISU-40b1cc/README.md", "not tracked\n")
+	r.WriteFile(".isu/ISU-40b1cc/repro.har", "{}\n")
+	r.WriteFile(".isu/not an id/README.md", "not an issue either\n")
 
 	files, err := open(t, r).LoadWorktreeFiles(t.Context())
 	require.NoError(t, err)
@@ -144,7 +144,7 @@ func TestLoadWorktreeFilesSkipsAnIssueWithNothingBesideItsReadme(t *testing.T) {
 }
 
 func TestLoadWorktreeFilesReportsAnIssuesDirectoryThatIsNotOne(t *testing.T) {
-	r := gittest.New(t).File("issues", "not a directory\n").Commit("first")
+	r := gittest.New(t).File(".isu", "not a directory\n").Commit("first")
 
 	_, err := open(t, r).LoadWorktreeFiles(t.Context())
 	require.ErrorContains(t, err, "reading issues")

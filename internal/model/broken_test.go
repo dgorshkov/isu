@@ -19,7 +19,7 @@ import (
 func TestAnIssueWhoseTrunkFileIsUnreadableIsStillOnTheBoard(t *testing.T) {
 	r := gittest.New(t).
 		Issue("ISU-7f3akq").Issue("ISU-40b1cc").Commit("two issues").
-		File("issues/ISU-7f3akq/README.md", "just some prose, and no frontmatter\n").
+		File(".isu/ISU-7f3akq/README.md", "just some prose, and no frontmatter\n").
 		Commit("break one of them")
 
 	board := derive(t, r)
@@ -31,7 +31,7 @@ func TestAnIssueWhoseTrunkFileIsUnreadableIsStillOnTheBoard(t *testing.T) {
 
 	require.True(t, got.OnTrunk, "trunk carries the folder, whatever the file says")
 	require.NotNil(t, got.Broken, "and the board says why it could not be read")
-	require.Equal(t, "issues/ISU-7f3akq/README.md", got.Broken.Path)
+	require.Equal(t, ".isu/ISU-7f3akq/README.md", got.Broken.Path)
 	require.Equal(t, model.StatusOpen, got.Status,
 		"open is what the table says for a state nobody can see")
 
@@ -48,7 +48,7 @@ func TestAnIssueWhoseTrunkFileIsUnreadableIsStillOnTheBoard(t *testing.T) {
 func TestABranchCopyDoesNotTurnABrokenTrunkIssueIntoAReport(t *testing.T) {
 	r := gittest.New(t).
 		Issue("ISU-7f3akq").Commit("report ISU-7f3akq").
-		File("issues/ISU-7f3akq/README.md", "just some prose, and no frontmatter\n").
+		File(".isu/ISU-7f3akq/README.md", "just some prose, and no frontmatter\n").
 		Commit("break it").
 		Branch("isu/ISU-7f3akq").Checkout("isu/ISU-7f3akq").
 		Issue("ISU-7f3akq", gittest.State("resolved")).Commit("repair it and claim it").
@@ -74,7 +74,7 @@ func TestABranchCopyDoesNotTurnABrokenTrunkIssueIntoAReport(t *testing.T) {
 func TestABranchSayingResolvedCannotFinishABrokenTrunkIssue(t *testing.T) {
 	r := gittest.New(t).
 		Issue("ISU-7f3akq").Commit("report ISU-7f3akq").
-		File("issues/ISU-7f3akq/README.md", "prose, no frontmatter\n").Commit("break it").
+		File(".isu/ISU-7f3akq/README.md", "prose, no frontmatter\n").Commit("break it").
 		Branch("isu/ISU-7f3akq").Checkout("isu/ISU-7f3akq").
 		Issue("ISU-7f3akq", gittest.State("resolved")).Commit("claim it").
 		Checkout(gittest.DefaultBranch)
@@ -94,7 +94,7 @@ func TestABrokenIssueIsSkippedByTheIndexRatherThanCrashingIt(t *testing.T) {
 		Issue("ISU-40b1cc", epicIssue...).
 		Issue("ISU-7f3akq", gittest.Parent("ISU-40b1cc")).
 		Issue("ISU-39ka2p").Commit("an epic, a child, and a third issue").
-		File("issues/ISU-39ka2p/README.md", "prose\n").Commit("break the third")
+		File(".isu/ISU-39ka2p/README.md", "prose\n").Commit("break the third")
 
 	board := derive(t, r)
 

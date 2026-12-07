@@ -52,7 +52,7 @@ func TestTheAttachmentCapFallsBackToTheDefault(t *testing.T) {
 	t.Parallel()
 
 	files := repo.Files{"ISU-7f3akq": []repo.File{
-		{ID: "ISU-7f3akq", Name: "small.bin", Path: "issues/ISU-7f3akq/small.bin", Size: 16},
+		{ID: "ISU-7f3akq", Name: "small.bin", Path: ".isu/ISU-7f3akq/small.bin", Size: 16},
 	}}
 
 	require.Empty(t, rule(t, "attachments").Run(check.Input{Files: files}))

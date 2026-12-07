@@ -39,12 +39,12 @@ func TestGenerateBuildsTrunkToTheRequestedDepth(t *testing.T) {
 	// deep history that costs nothing to walk — and the measurement taken on it
 	// would be of deduplication rather than of depth.
 	changes := r.Git("log", "--format=%H", "--first-parent", "--name-only",
-		"--no-renames", gittest.DefaultBranch, "--", "issues")
+		"--no-renames", gittest.DefaultBranch, "--", ".isu")
 
 	var changed int
 
 	for _, line := range strings.Split(changes, "\n") {
-		if strings.HasPrefix(line, "issues/") {
+		if strings.HasPrefix(line, ".isu/") {
 			changed++
 		}
 	}
@@ -61,7 +61,7 @@ func TestGenerateFillsTheRestOfTrunkWithOrdinaryCommits(t *testing.T) {
 	r := gittest.Generate(t, gittest.Spec{Issues: 5, Commits: 50, TouchesIssues: 10})
 
 	touching, err := strconv.Atoi(r.Git("rev-list", "--count",
-		gittest.DefaultBranch, "--", "issues"))
+		gittest.DefaultBranch, "--", ".isu"))
 	require.NoError(t, err)
 
 	require.Equal(t, 11, touching, "ten, plus the commit that wrote the issues")
@@ -81,7 +81,7 @@ func TestGenerateTreatsNoTouchingCommitsAsNone(t *testing.T) {
 	r := gittest.Generate(t, gittest.Spec{Issues: 5, Commits: 30})
 
 	require.Equal(t, "30", r.Git("rev-list", "--count", gittest.DefaultBranch))
-	require.Equal(t, "1", r.Git("rev-list", "--count", gittest.DefaultBranch, "--", "issues"),
+	require.Equal(t, "1", r.Git("rev-list", "--count", gittest.DefaultBranch, "--", ".isu"),
 		"only the commit that wrote the issues touches them")
 }
 
@@ -128,7 +128,7 @@ func TestGenerateTakesThePrefixItIsGiven(t *testing.T) {
 	require.Equal(t, "AR-000000", gittest.GeneratedID("AR", 0))
 	require.Equal(t, "ISU-000000", gittest.GeneratedID("", 0),
 		"no prefix is the default one, not an id beginning with a hyphen")
-	require.Contains(t, r.ReadFile("issues/AR-000000/README.md"), "id: AR-000000")
+	require.Contains(t, r.ReadFile(".isu/AR-000000/README.md"), "id: AR-000000")
 }
 
 // Asking for more branches than there are issues to resolve gets the branches
@@ -163,5 +163,5 @@ func TestIssueTerminatesABodyThatDoesNot(t *testing.T) {
 		Commit("report ISU-7f3akq")
 
 	require.Equal(t, "no trailing newline\n",
-		strings.SplitAfter(r.ReadFile("issues/ISU-7f3akq/README.md"), "---\n")[2])
+		strings.SplitAfter(r.ReadFile(".isu/ISU-7f3akq/README.md"), "---\n")[2])
 }
