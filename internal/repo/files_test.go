@@ -147,7 +147,7 @@ func TestLoadWorktreeFilesReportsAnIssuesDirectoryThatIsNotOne(t *testing.T) {
 	r := gittest.New(t).File(".isu", "not a directory\n").Commit("first")
 
 	_, err := open(t, r).LoadWorktreeFiles(t.Context())
-	require.ErrorContains(t, err, "reading issues")
+	require.ErrorContains(t, err, "reading .isu")
 }
 
 func TestLoadWorktreeFilesOfARepositoryWithNoIssuesDirectory(t *testing.T) {

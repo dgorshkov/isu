@@ -49,11 +49,11 @@ What separates them is not the field, which is identical, but the diff beside it
 $ isu check
 main ← isu/APP-9cx2rt · 9 checks · 1 failure · remote refs 1h ago
 
-fail  evidence  APP-9cx2rt  resolved on this branch, which changes nothing outside issues/: a claim writes `state: resolved` and touches nothing else, so this is a claim and not a resolution
+fail  evidence  APP-9cx2rt  resolved on this branch, which changes nothing outside .isu/: a claim writes `state: resolved` and touches nothing else, so this is a claim and not a resolution
 ```
 
 What counts as work depends on the type. A bug, a story or a chore needs a change outside
-`issues/`. A spike needs a file in the issue's own folder that is not `README.md`, because a
+`.isu/`. A spike needs a file in the issue's own folder that is not `README.md`, because a
 spike is answered rather than fixed and the artifact is the answer. A drop needs a `reason` and
 a `resolution` from the enum.
 

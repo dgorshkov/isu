@@ -54,7 +54,7 @@ people most want migrated.
 
 ## No archive directory
 
-Resolved issues stay in `issues/`. There is no `fixed/` and no archive command: state lives in
+Resolved issues stay in `.isu/`. There is no `fixed/` and no archive command: state lives in
 the file, so moving the file would be storing the state twice and leaving somebody to keep the
 two in step.
 

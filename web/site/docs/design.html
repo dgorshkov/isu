@@ -51,7 +51,7 @@
 <h2 id="where-the-plan-went">Where the plan went</h2>
 <p>isu was built from a single document, <code>PLAN.md</code>, that carried three different things at once: a working agreement, a design record, and fifty-one stories in build order. Those have been split to where each belongs, and <code>PLAN.md</code> is gone:</p>
 <ul>
-<li><strong>The stories</strong> are issue folders under <code>issues/</code>, one per story, with the milestones as</li>
+<li><strong>The stories</strong> are issue folders under <code>.isu/</code>, one per story, with the milestones as</li>
 </ul>
 <p>epics above them. Every story&#39;s brief, its <code>**Done**</code> record and the corrections it produced are in the issue&#39;s own body, which is where <code>isu show</code> reads them. That is the whole point of this tracker, and a build plan kept in a file beside it was the one thing this repository was not dogfooding.</p>
 <ul>
@@ -109,7 +109,7 @@
 <h2 id="the-read-path">The read path</h2>
 <p>Loading every issue from a ref <strong>must</strong> be done as:</p>
 <ol>
-<li><code>git ls-tree -r &lt;ref&gt;</code> — take the object id and path of every <code>issues/*/README.md</code></li>
+<li><code>git ls-tree -r &lt;ref&gt;</code> — take the object id and path of every <code>.isu/*/README.md</code></li>
 <li>one <code>git cat-file --batch</code> process, fed <strong>object ids, not <code>ref:path</code></strong></li>
 <li>parse blobs out of the single output stream</li>
 </ol>
@@ -141,7 +141,7 @@
 <p><code>isu claim AR-7f3akq</code> does, in this order:</p>
 <ol>
 <li>create branch <code>isu/AR-7f3akq</code> from trunk;</li>
-<li>write <code>state: resolved</code> into <code>issues/AR-7f3akq/README.md</code> and commit it, subject</li>
+<li>write <code>state: resolved</code> into <code>.isu/AR-7f3akq/README.md</code> and commit it, subject</li>
 </ol>
 <p><code>claim AR-7f3akq</code>;</p>
 <ol>
@@ -158,7 +158,7 @@ alice:  * [new branch]      isu/AR-7f3akq -&gt; isu/AR-7f3akq
 bob:    ! [rejected]        isu/AR-7f3akq -&gt; isu/AR-7f3akq (fetch first)</code></pre></div>
 <p><strong>Pushing a bare branch at the trunk tip would not work</strong>, and that is the trap the earlier draft was written to avoid: git accepts it as a no-op fast-forward and tells both claimants they succeeded, measured as <code>[new branch]</code> for the first and <code>Everything up-to-date</code> for the second, both exit 0. Atomicity comes from committing something nobody else can have committed, not from the ref namespace — a claim ref was one way to get that, and a commit that flips the state is another. (<code>--force-with-lease=refs/heads/isu/&lt;ID&gt;:</code> with an empty expected value is a third, rejecting the second push with <code>stale info</code>. It is not needed here and is not used.)</p>
 <p><strong>The claim writes <code>resolved</code> before the work is done, and that is deliberate.</strong> A branch is a proposal, not a fact: <code>state: resolved</code> on <code>isu/&lt;ID&gt;</code> says <em>this branch intends to resolve this issue</em>, and it becomes a fact about the repository when the branch merges. Trunk is where state is true. Until then the only thing that reads it is a board that renders it as <code>in progress</code>.</p>
-<p><strong>Claiming does not get you past the evidence check.</strong> Resolving a bug, a story or a chore requires a change outside <code>issues/</code>, and resolving a spike requires an artifact in the issue&#39;s own folder. A claim changes one line of one README and nothing else, so a branch that claimed an issue and did no work fails that check exactly as it should — the check reads the diff, not the field. The earlier draft&#39;s objection to writing <code>resolved</code> early, that every claim would then look like a resolution, is not true for this reason.</p>
+<p><strong>Claiming does not get you past the evidence check.</strong> Resolving a bug, a story or a chore requires a change outside <code>.isu/</code>, and resolving a spike requires an artifact in the issue&#39;s own folder. A claim changes one line of one README and nothing else, so a branch that claimed an issue and did no work fails that check exactly as it should — the check reads the diff, not the field. The earlier draft&#39;s objection to writing <code>resolved</code> early, that every claim would then look like a resolution, is not true for this reason.</p>
 <p><strong>Claimant and claim time are the first commit on the claiming branch.</strong> <code>git log &lt;trunk&gt;..isu/&lt;ID&gt; --reverse</code> is the commit that flipped the state — the <strong>first</strong> record of that walk; its author is the claimant and its author date is the claim time. That is one git process per claiming branch — linear in refs, which is what the board already costs — where a dedicated claim ref would have made it free. It is the one thing this design pays more for. The branch <em>tip</em> is free from <code>for-each-ref</code> and is the <strong>wrong</strong> answer: it moves every time the claimant pushes more work, so a claim would never age and <code>stale_days</code> would never fire.</p>
 <p><strong>This paragraph said <code>--reverse --max-count=1</code> until M3-S3, and that pair returns the tip.</strong> Git applies the limit during the walk, which starts at the tip, and reverses what survived it; one commit reversed is that same commit. Measured on a branch of three commits over trunk:</p>
 <div class="scroller sketch" tabindex="0" role="group" aria-label="example, not run"><pre><code>git log --reverse --max-count=1 main..topic  -&gt;  third on branch
@@ -172,7 +172,7 @@ git log --reverse             main..topic  -&gt;  first on branch, second on bra
 <p>Linking a trunk commit back to the issue it resolved is the one thing file content cannot answer, so <code>isu resolve</code> writes an <code>Isu-Resolves: &lt;ID&gt;</code> <strong>commit trailer</strong>. Recovery reads three sources in order: the trailer, the <strong>branch name</strong> recorded by the merge, then the commit subject.</p>
 <p>The middle tier is not redundant, and it does not depend on a second forge. GitHub&#39;s squash commit message is a repository setting: set it to <em>pull request title</em>, or let a merge queue compose the message, and the source commits&#39; trailers never reach trunk. The subject is then the pull request&#39;s title rather than anything <code>isu resolve</code> wrote, so the trailer and the subject can both be useless on the same commit. Branch names are <code>isu/&lt;ID&gt;</code>, are recorded by the merge whatever that setting says, and the importer&#39;s recovery pass scans for exactly that.</p>
 <h2 id="the-build">The build</h2>
-<p>Ten milestones, fifty-one stories. Each is an epic under <code>issues/</code>, and the stories beneath it carry their own briefs and their <code>**Done**</code> records — so the state of the build is <code>isu board</code>, not a table somebody has to remember to edit.</p>
+<p>Ten milestones, fifty-two stories. Each is an epic under <code>.isu/</code>, and the stories beneath it carry their own briefs and their <code>**Done**</code> records — so the state of the build is <code>isu board</code>, not a table somebody has to remember to edit.</p>
 <div class="scroller" tabindex="0" role="group" aria-label="table">
 <table>
 <thead><tr>

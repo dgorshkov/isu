@@ -122,7 +122,7 @@ remote refs 1h ago</code></pre>
 <p class="command">isu check</p>
 <pre tabindex="0" role="region" aria-label="output of isu check"><code>main ← isu/APP-9cx2rt · 9 checks · 1 failure · remote refs 1h ago
 
-fail  evidence  APP-9cx2rt  resolved on this branch, which changes nothing outside issues/: a claim writes `state: resolved` and touches nothing else, so this is a claim and not a resolution</code></pre>
+fail  evidence  APP-9cx2rt  resolved on this branch, which changes nothing outside .isu/: a claim writes `state: resolved` and touches nothing else, so this is a claim and not a resolution</code></pre>
 </div>
 <p><a href="docs/checks.html">Nine rules</a> run over the repository and over what this branch proposes. Some are about the tree — a <code>parent</code> that names nothing, an epic with no children, an attachment over the limit — and some are about the branch: an owner an agent reassigned, a resolution with no work beside it.</p>
 <p>The branch above claimed an issue and has not done the work yet. In the file, that is indistinguishable from a branch that resolved it: <code>state: resolved</code>, both times. What tells them apart is the diff, so that is what the rule reads.</p>

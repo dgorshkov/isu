@@ -139,7 +139,7 @@ func TestCommitRecordsExactlyWhatWasStaged(t *testing.T) {
 	require.Equal(t, "add AR-7f3akq", r.Git("log", "--format=%s"))
 	require.Equal(t, "1", r.Git("rev-list", "--count", "HEAD"))
 	require.Equal(t,
-		"README.md\n.isu/AR-7f3akq/README.md",
+		".isu/AR-7f3akq/README.md\nREADME.md",
 		r.Git("ls-tree", "-r", "--name-only", "HEAD"))
 	require.Empty(t, r.Git("status", "--porcelain"), "nothing is left behind uncommitted")
 	require.Equal(t, r.Git("rev-parse", "HEAD"), r.Head())

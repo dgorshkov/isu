@@ -27,7 +27,7 @@ runs during the build, against a repository the build creates, and the site is r
 
 ## How isu is built
 
-`issues/` is this project's own build record, kept in isu: ten milestones as epics, fifty-one
+`.isu/` is this project's own build record, kept in isu: ten milestones as epics, fifty-two
 stories beneath them, each carrying its brief and — once it has landed — the pull request that
 landed it. `isu board` is where the build is and `isu ready` is what comes next. The working
 agreement is in `CLAUDE.md` and the design record is `docs/design.md`.

@@ -12,7 +12,7 @@ func init() {
 }
 
 // evidenceCheck is the type table in the data model, read as a rule about a
-// diff: resolving a bug, a story or a chore requires a change outside issues/,
+// diff: resolving a bug, a story or a chore requires a change outside .isu/,
 // and resolving a spike requires the answer written down beside it.
 //
 // **This is the rule that makes a claim a claim.** `isu claim` writes
@@ -64,7 +64,7 @@ func (evidenceCheck) Run(in Input) []Finding {
 // done by this branch — and an issue the branch *created* in a terminal state
 // was never open in this repository at all, which is what an import is: M7
 // writes thousands of issues another tracker closed years ago, on a branch that
-// changes nothing outside issues/ because there is nothing else to change. A
+// changes nothing outside .isu/ because there is nothing else to change. A
 // rule that demanded code for those would make the importer unimplementable
 // while catching nobody, since nothing anybody was tracking was marked done.
 func resolving(change repo.IssueChange) bool {

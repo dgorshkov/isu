@@ -22,7 +22,7 @@ const unbornHEAD = "HEAD"
 // `cat-file --batch` fed `ref:path` takes 4.9 s because a path costs a tree
 // walk per lookup, and `cat-file --batch` fed object ids takes 0.6 s. So:
 //
-//  1. `ls-tree -r` for the object id of every issues/*/README.md;
+//  1. `ls-tree -r` for the object id of every .isu/*/README.md;
 //  2. one `cat-file --batch`, fed those object ids;
 //  3. parse the blobs out of the single output stream.
 //

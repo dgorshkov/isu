@@ -195,7 +195,7 @@ func (r *Repo) folderFiles(id string, ignored map[string]bool) []File {
 }
 
 // issueFile reads the issue and the folder-relative name out of a path under
-// issues/, and reports whether the path is inside an issue folder at all.
+// .isu/, and reports whether the path is inside an issue folder at all.
 func issueFile(path string) (id, name string, ok bool) {
 	rest, ok := strings.CutPrefix(path, IssuesDir+"/")
 	if !ok {
@@ -204,7 +204,7 @@ func issueFile(path string) (id, name string, ok bool) {
 
 	id, name, ok = strings.Cut(rest, "/")
 	if !ok || !issue.ValidID(id) {
-		// `issues/README.md` explaining the directory to a newcomer is not an
+		// `.isu/README.md` explaining the directory to a newcomer is not an
 		// issue, and neither is a folder nobody could have named through isu.
 		return "", "", false
 	}

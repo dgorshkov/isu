@@ -166,7 +166,7 @@ them apart is the diff, so that is what the rule reads.
 $ isu check
 main ← isu/APP-9cx2rt · 9 checks · 1 failure · remote refs 1h ago
 
-fail  evidence  APP-9cx2rt  resolved on this branch, which changes nothing outside issues/: a claim writes `state: resolved` and touches nothing else, so this is a claim and not a resolution
+fail  evidence  APP-9cx2rt  resolved on this branch, which changes nothing outside .isu/: a claim writes `state: resolved` and touches nothing else, so this is a claim and not a resolution
 ```
 
 ### 4. Half of what reads this is an agent

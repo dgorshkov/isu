@@ -35,7 +35,7 @@ type TreeEntry struct {
 // LsTree lists every object under paths at ref, recursively.
 //
 // It is step one of the read path the plan mandates: take the object id of every
-// issues/*/README.md here, then read them all in one batch.
+// .isu/*/README.md here, then read them all in one batch.
 func (g *Git) LsTree(ctx context.Context, ref string, paths ...string) ([]TreeEntry, error) {
 	args := []string{"ls-tree", "-r", "-z", "--full-tree", ref}
 	if len(paths) > 0 {
@@ -318,7 +318,7 @@ func (g *Git) ForEachRef(ctx context.Context, patterns ...string) ([]Ref, error)
 // Toplevel is the root of the working tree the bound directory sits inside.
 //
 // Every command takes a path or the working directory and has to turn it into
-// the repository root, because `issues/` is anchored there and not wherever the
+// the repository root, because `.isu/` is anchored there and not wherever the
 // user happened to be standing.
 func (g *Git) Toplevel(ctx context.Context) (string, error) {
 	return g.output(ctx, "rev-parse", "--show-toplevel")
@@ -327,7 +327,7 @@ func (g *Git) Toplevel(ctx context.Context) (string, error) {
 // DiffNameOnly lists the paths that differ between two revisions.
 //
 // M5-S3's evidence check is the caller that matters: resolving a bug requires a
-// change outside issues/, and this is the question that answers it.
+// change outside .isu/, and this is the question that answers it.
 func (g *Git) DiffNameOnly(ctx context.Context, from, to string, paths ...string) ([]string, error) {
 	args := []string{"diff", "--name-only", "-z", from, to}
 	if len(paths) > 0 {

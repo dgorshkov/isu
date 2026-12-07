@@ -3,7 +3,7 @@
 //
 // The rules themselves are not new. Almost every one of them is a sentence
 // the data model already wrote down — a parent names an epic, resolving
-// something requires a change outside issues/, an agent never reassigns an
+// something requires a change outside .isu/, an agent never reassigns an
 // owner — and until this package existed there was nowhere for those sentences
 // to be enforced. `isu check` is where a pull request finds out.
 //

@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **Read this section before every session**, and [`docs/design.md`](docs/design.md) before touching
 anything that reads or writes an issue.
 
-The build order lives in `issues/`, not in a document beside it. Milestones are epics, stories
+The build order lives in `.isu/`, not in a document beside it. Milestones are epics, stories
 name them as `parent`, and `blocked_by` encodes the order — so `isu ready` is what to work on next
 and `isu board` is where the build actually is. There is no plan file to keep in sync, which is
 the point: this repository tracks its own construction with the tool it is building.
@@ -181,7 +181,7 @@ regresses, and it asserts process *counts*, not just times.
 
 ## isu tracks its own construction
 
-`issues/` holds the whole build — all ten milestones as epics and all fifty-one stories beneath
+`.isu/` holds the whole build — all ten milestones as epics and all fifty-two stories beneath
 them, from M0-S1 to M9-S4, each carrying its own brief and its `**Done**` record. It is the build
 order, the queue and the history at once, and there is no second document saying the same thing.
 **The pull request that carries a story also flips that story's issue file to `resolved`** (with
