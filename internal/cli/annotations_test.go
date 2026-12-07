@@ -226,8 +226,8 @@ func TestTwoIssuesThatCannotBeDecodedStillSortAndRender(t *testing.T) {
 	// priority and no created date, and sorting must not reach through the
 	// hole for either.
 	r := configured(t).
-		File("issues/ISU-brokeA/README.md", "not an issue\n").
-		File("issues/ISU-brokeB/README.md", "also not an issue\n").
+		File(".isu/ISU-brokeA/README.md", "not an issue\n").
+		File(".isu/ISU-brokeB/README.md", "also not an issue\n").
 		Commit("two half-written issues")
 
 	got := isu(t, r.Dir(), "board").ok(t)

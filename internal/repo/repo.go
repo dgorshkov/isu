@@ -23,7 +23,11 @@ import (
 )
 
 // IssuesDir is the directory issues live in, at the repository root.
-const IssuesDir = "issues"
+const IssuesDir = ".isu"
+
+// legacyIssuesDir is where issues lived before IssuesDir. Only history reads
+// it: moving the folders must not erase what trunk said about them.
+const legacyIssuesDir = "issues"
 
 // Repo is a git repository isu can read.
 type Repo struct {
@@ -188,10 +192,15 @@ func readmePath(id string) string {
 // issue's README at all.
 //
 // Attachments sit beside the README and comments sit under it; neither is an
-// issue, and `issues/README.md` explaining the directory to a newcomer is not
+// issue, and `.isu/README.md` explaining the directory to a newcomer is not
 // one either.
-func issueID(path string) (string, bool) {
-	rest, ok := strings.CutPrefix(path, IssuesDir+"/")
+func issueID(path string) (string, bool) { return readmeIn(IssuesDir, path) }
+
+// legacyIssueID is issueID for the directory issues used to live in.
+func legacyIssueID(path string) (string, bool) { return readmeIn(legacyIssuesDir, path) }
+
+func readmeIn(dir, path string) (string, bool) {
+	rest, ok := strings.CutPrefix(path, dir+"/")
 	if !ok {
 		return "", false
 	}
@@ -204,7 +213,7 @@ func issueID(path string) (string, bool) {
 	return id, true
 }
 
-// errNotAnID is a folder under issues/ that carries a README but cannot be an
+// errNotAnID is a folder under .isu/ that carries a README but cannot be an
 // id. It is reported rather than skipped: a folder somebody named wrong is a
 // mistake, and a loader that silently ignores it makes the issue disappear.
 func errNotAnID(id string) error {

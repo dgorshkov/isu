@@ -58,7 +58,10 @@ type History map[string][]StateAt
 // a merge-commit history of the same logical changes therefore read the same,
 // which is the property M3-S5 depends on.
 //
-// Renames are not followed. A moved issue folder is one issue ending and
+// The one move that is followed is the one isu made itself, from issues/ to
+// .isu/, where the id is the same on both sides and nothing has to be guessed.
+//
+// Renames are otherwise not followed. A moved issue folder is one issue ending and
 // another beginning, because following it means asking git to guess which of
 // two issues a file became, and a wrong guess silently rewrites somebody's
 // history. This is a documented limitation, and the tests assert it rather
@@ -66,7 +69,7 @@ type History map[string][]StateAt
 func (r *Repo) LoadHistory(ctx context.Context, trunk string) (History, error) {
 	commits, err := r.git.Log(ctx, gitx.LogSpec{
 		Rev:         trunk,
-		Paths:       []string{IssuesDir},
+		Paths:       []string{IssuesDir, legacyIssuesDir},
 		FirstParent: true,
 		Raw:         true,
 		Reverse:     true,
@@ -110,8 +113,24 @@ func issueChanges(commits []gitx.Commit) ([]change, []string) {
 	seen := map[string]bool{}
 
 	for _, commit := range commits {
+		// An id this commit writes under IssuesDir, so that its leaving the
+		// legacy directory in the same commit is a move and not a removal.
+		written := map[string]bool{}
+
+		for _, c := range commit.Changes {
+			if id, ok := issueID(c.Path); ok && !c.Deleted() {
+				written[id] = true
+			}
+		}
+
 		for _, c := range commit.Changes {
 			id, ok := issueID(c.Path)
+			if !ok {
+				if id, ok = legacyIssueID(c.Path); ok && c.Deleted() && written[id] {
+					continue
+				}
+			}
+
 			if !ok || !issue.ValidID(id) {
 				continue
 			}

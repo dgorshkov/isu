@@ -47,7 +47,7 @@ func TestTriageRoundTripsEveryFieldOntoABranch(t *testing.T) {
 	// Branch-and-pull-request, like everything else here: trunk is untouched
 	// and the working tree never moved.
 	require.Equal(t, gittest.DefaultBranch, r.Git("rev-parse", "--abbrev-ref", "HEAD"))
-	require.Contains(t, r.ReadFile("issues/ISU-triage/README.md"), "owner: support")
+	require.Contains(t, r.ReadFile(".isu/ISU-triage/README.md"), "owner: support")
 
 	payload := decode[ShowPayload](t,
 		isu(t, r.Dir(), "--json", "--ref", "triage/ISU-triage", "show", "ISU-triage").ok(t))
@@ -62,11 +62,11 @@ func TestTriageLeavesTheBodyAndUnknownKeysByteForByte(t *testing.T) {
 	t.Parallel()
 
 	r := triageable(t, "prefix: ISU\n")
-	before := r.ReadFile("issues/ISU-triage/README.md")
+	before := r.ReadFile(".isu/ISU-triage/README.md")
 
 	isu(t, r.Dir(), "triage", "ISU-triage", "--priority", "p1").ok(t)
 
-	after := r.Git("show", "triage/ISU-triage:issues/ISU-triage/README.md")
+	after := r.Git("show", "triage/ISU-triage:.isu/ISU-triage/README.md")
 
 	// One line changed, and nothing else: not the body, not the key isu has
 	// never heard of, not the order the author wrote their frontmatter in.
@@ -185,7 +185,7 @@ func TestPushWritesThroughTheWorkingTreeWhenTrunkIsCheckedOut(t *testing.T) {
 
 	// Moving trunk out from under a checkout would leave the user looking at a
 	// file that is no longer what their branch says.
-	require.Contains(t, r.ReadFile("issues/ISU-triage/README.md"), "owner: dmitry")
+	require.Contains(t, r.ReadFile(".isu/ISU-triage/README.md"), "owner: dmitry")
 	require.Empty(t, r.Git("status", "--porcelain"))
 }
 
@@ -198,9 +198,9 @@ func TestPushFromSomewhereThatIsNotTrunkStillWritesTrunk(t *testing.T) {
 	isu(t, r.Dir(), "triage", "ISU-triage", "--owner", "dmitry", "--push").ok(t)
 
 	require.Equal(t, "side", r.Git("rev-parse", "--abbrev-ref", "HEAD"))
-	require.Contains(t, r.Git("show", gittest.DefaultBranch+":issues/ISU-triage/README.md"),
+	require.Contains(t, r.Git("show", gittest.DefaultBranch+":.isu/ISU-triage/README.md"),
 		"owner: dmitry")
-	require.NotContains(t, r.ReadFile("issues/ISU-triage/README.md"), "owner: dmitry",
+	require.NotContains(t, r.ReadFile(".isu/ISU-triage/README.md"), "owner: dmitry",
 		"the branch the user is on is not the one triage was told to write")
 }
 
@@ -315,7 +315,7 @@ func TestPushAcceptsAReportOntoTrunk(t *testing.T) {
 
 	require.Equal(t, "open", statusOf(t, r.Dir(), "ISU-report"),
 		"accepting a report is putting it on trunk")
-	require.Contains(t, r.ReadFile("issues/ISU-report/README.md"), "owner: dmitry")
+	require.Contains(t, r.ReadFile(".isu/ISU-report/README.md"), "owner: dmitry")
 }
 
 func statusOf(t *testing.T, dir, id string) string {

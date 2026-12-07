@@ -6,7 +6,7 @@ schema version 1.
 ## The folder
 
 ```
-issues/
+.isu/
   APP-7f3akq/
     README.md                    the issue
     repro.har                    attachments live with the issue
@@ -18,8 +18,12 @@ issues/
 `<date>-<author>-<nn>.md`, and the two-digit sequence is not decoration: without it, a second
 comment by the same author on the same day silently overwrites the first.
 
-Resolved issues stay in `issues/`. There is no `fixed/` directory and no archive command:
+Resolved issues stay in `.isu/`. There is no `fixed/` directory and no archive command:
 state lives in the file, so moving the file would be storing the state twice.
+
+Issues used to live in `issues/`. isu no longer reads them there: move the folder with
+`git mv issues .isu`. History is read from both places, so the move does not lose when an issue
+was resolved or whether it was reopened.
 
 ## The frontmatter
 
@@ -69,9 +73,9 @@ won't-fix, and the difference is the first thing anyone asks.
 
 | type | required field | resolving it requires |
 |---|---|---|
-| `bug` | `repro` | a change outside `issues/` |
-| `story` | `acceptance` | a change outside `issues/` |
-| `chore` | — | a change outside `issues/` |
+| `bug` | `repro` | a change outside `.isu/` |
+| `story` | `acceptance` | a change outside `.isu/` |
+| `chore` | — | a change outside `.isu/` |
 | `spike` | `question` | a file in the issue's own folder that isn't `README.md` |
 | `epic` | — | nothing — an epic has no `state:`, and its status is the fold over its children |
 | any | — | `state: dropped` requires `reason` and `resolution` |

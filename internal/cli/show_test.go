@@ -173,7 +173,7 @@ func TestShowRendersAnIssueTrunkCannotDecode(t *testing.T) {
 	t.Parallel()
 
 	r := configured(t).
-		File("issues/ISU-broken/README.md", "no frontmatter here\n").
+		File(".isu/ISU-broken/README.md", "no frontmatter here\n").
 		Commit("a half-written issue")
 
 	got := isu(t, r.Dir(), "show", "ISU-broken").ok(t)

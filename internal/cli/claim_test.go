@@ -34,7 +34,7 @@ func TestClaimBranchesFlipsTheStateAndPushes(t *testing.T) {
 
 	require.Equal(t, "claim ISU-openly",
 		r.Git("log", "-1", "--format=%s", "isu/ISU-openly"))
-	require.Contains(t, r.Git("show", "isu/ISU-openly:issues/ISU-openly/README.md"),
+	require.Contains(t, r.Git("show", "isu/ISU-openly:.isu/ISU-openly/README.md"),
 		"state: resolved")
 
 	// The board reads the flip, which is the only source of `in progress`.
@@ -72,7 +72,7 @@ func TestClaimLeavesTheWorkingTreeAlone(t *testing.T) {
 
 	require.Equal(t, gittest.DefaultBranch, r.Git("rev-parse", "--abbrev-ref", "HEAD"))
 	require.Equal(t, "half-finished\n", r.ReadFile("scratch.txt"))
-	require.Contains(t, r.ReadFile("issues/ISU-openly/README.md"), "state: open")
+	require.Contains(t, r.ReadFile(".isu/ISU-openly/README.md"), "state: open")
 }
 
 func TestASecondClaimFromAnotherCloneIsRefusedAndNamesTheHolder(t *testing.T) {
@@ -173,7 +173,7 @@ func TestUnclaimFlipsTheStateBackAndKeepsTheBranch(t *testing.T) {
 	t.Parallel()
 
 	r := claimable(t)
-	before := r.Git("show", gittest.DefaultBranch+":issues/ISU-openly/README.md")
+	before := r.Git("show", gittest.DefaultBranch+":.isu/ISU-openly/README.md")
 
 	isu(t, r.Dir(), "claim", "ISU-openly").ok(t)
 
@@ -193,7 +193,7 @@ func TestUnclaimFlipsTheStateBackAndKeepsTheBranch(t *testing.T) {
 	require.Equal(t, "a start", r.Git("show", "isu/ISU-openly:fix.txt"),
 		"gittest.Git trims the trailing newline; the work itself is still there")
 
-	require.Equal(t, before, r.Git("show", "isu/ISU-openly:issues/ISU-openly/README.md"),
+	require.Equal(t, before, r.Git("show", "isu/ISU-openly:.isu/ISU-openly/README.md"),
 		"what unclaim releases is the claim, and the file goes back to what trunk says")
 
 	payload := decode[ShowPayload](t, isu(t, r.Dir(), "--json", "show", "ISU-openly").ok(t))
@@ -213,7 +213,7 @@ func TestUnclaimFromTheClaimingBranchItself(t *testing.T) {
 
 	// Writing through the working tree rather than moving the ref underneath
 	// it: the file on disk is what the branch says.
-	require.Contains(t, r.ReadFile("issues/ISU-openly/README.md"), "state: open")
+	require.Contains(t, r.ReadFile(".isu/ISU-openly/README.md"), "state: open")
 	require.Empty(t, r.Git("status", "--porcelain"))
 }
 

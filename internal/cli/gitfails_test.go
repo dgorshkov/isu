@@ -175,7 +175,7 @@ func TestWhatEachCommandSaysWhenGitRefusesOneThing(t *testing.T) {
 			args:    []string{"new", "--title", "x", "--repro", "y"},
 		},
 		{
-			name: "listing an issue's folder", refuse: "issues/ISU-onbrch/",
+			name: "listing an issue's folder", refuse: ".isu/ISU-onbrch/",
 			fixture: onABranchOnly, args: []string{"show", "ISU-onbrch"},
 		},
 		{

@@ -28,7 +28,7 @@ func broken(id string) *model.Item {
 	return &model.Item{
 		ID: id, OnTrunk: true, Status: model.StatusOpen,
 		Broken: &repo.Broken{
-			ID: id, Path: "issues/" + id + "/README.md",
+			ID: id, Path: ".isu/" + id + "/README.md",
 			Err: errors.New("line 1: the file must open with ---"),
 		},
 	}

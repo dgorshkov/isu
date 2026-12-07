@@ -203,7 +203,7 @@ func TestClaimingFromTheInterfaceIsAClaim(t *testing.T) {
 
 	require.Contains(t, r.Branches(), "isu/ISU-reopen",
 		"a claim is a branch, and the interface makes the same one isu claim makes")
-	require.Contains(t, r.Git("show", "isu/ISU-reopen:issues/ISU-reopen/README.md"),
+	require.Contains(t, r.Git("show", "isu/ISU-reopen:.isu/ISU-reopen/README.md"),
 		"state: resolved")
 	require.Contains(t, r.Git("log", "-1", "--format=%B", "isu/ISU-reopen"), "Isu-Claim:")
 }
@@ -338,7 +338,7 @@ func tuiIn(t *testing.T, dir string, env map[string]string, typed string) result
 func newestIssue(t *testing.T, r *gittest.Repo) string {
 	t.Helper()
 
-	entries, err := os.ReadDir(filepath.Join(r.Dir(), "issues"))
+	entries, err := os.ReadDir(filepath.Join(r.Dir(), ".isu"))
 	require.NoError(t, err)
 
 	for _, entry := range entries {
@@ -346,7 +346,7 @@ func newestIssue(t *testing.T, r *gittest.Repo) string {
 			"ISU-epical", "ISU-openly", "ISU-inprog", "ISU-reopen",
 			"ISU-donede", "ISU-dropit", "ISU-triage",
 		}, entry.Name()) {
-			return "issues/" + entry.Name() + "/README.md"
+			return ".isu/" + entry.Name() + "/README.md"
 		}
 	}
 

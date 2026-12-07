@@ -16,7 +16,7 @@ import (
 // tests here held the two documents to each other because two documents saying
 // the same thing drift the moment nobody is checking. The drift is gone because
 // the second document is: the plan's fifty-one stories are all issues now, from
-// M0-S1 to M9-S4, and `issues/` is the build order, the queue and the history
+// M0-S1 to M9-S4, and `.isu/` is the build order, the queue and the history
 // at once.
 //
 // What is left to assert is that the one remaining document is whole. A tree

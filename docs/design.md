@@ -14,7 +14,7 @@ isu was built from a single document, `PLAN.md`, that carried three different th
 working agreement, a design record, and fifty-one stories in build order. Those have been split
 to where each belongs, and `PLAN.md` is gone:
 
-- **The stories** are issue folders under `issues/`, one per story, with the milestones as
+- **The stories** are issue folders under `.isu/`, one per story, with the milestones as
   epics above them. Every story's brief, its `**Done**` record and the corrections it produced
   are in the issue's own body, which is where `isu show` reads them. That is the whole point of
   this tracker, and a build plan kept in a file beside it was the one thing this repository was
@@ -75,7 +75,7 @@ would otherwise have been written into the rule on its first day.
 
 Loading every issue from a ref **must** be done as:
 
-1. `git ls-tree -r <ref>` — take the object id and path of every `issues/*/README.md`
+1. `git ls-tree -r <ref>` — take the object id and path of every `.isu/*/README.md`
 2. one `git cat-file --batch` process, fed **object ids, not `ref:path`**
 3. parse blobs out of the single output stream
 
@@ -109,7 +109,7 @@ paragraphs below say why each of the old version's supporting arguments does not
 `isu claim AR-7f3akq` does, in this order:
 
 1. create branch `isu/AR-7f3akq` from trunk;
-2. write `state: resolved` into `issues/AR-7f3akq/README.md` and commit it, subject
+2. write `state: resolved` into `.isu/AR-7f3akq/README.md` and commit it, subject
    `claim AR-7f3akq`;
 3. `git push origin isu/AR-7f3akq`. **Do this before any work**, so the loser wastes nothing.
 
@@ -157,7 +157,7 @@ issue*, and it becomes a fact about the repository when the branch merges. Trunk
 is true. Until then the only thing that reads it is a board that renders it as `in progress`.
 
 **Claiming does not get you past the evidence check.** Resolving a bug, a story or a chore
-requires a change outside `issues/`, and resolving a spike requires an artifact in the issue's
+requires a change outside `.isu/`, and resolving a spike requires an artifact in the issue's
 own folder. A claim changes one line of one README and nothing else, so a branch that claimed an
 issue and did no work fails that check exactly as it should — the check reads the diff, not the
 field. The earlier draft's objection to writing `resolved` early, that every claim would then
@@ -223,7 +223,7 @@ whatever that setting says, and the importer's recovery pass scans for exactly t
 
 ## The build
 
-Ten milestones, fifty-one stories. Each is an epic under `issues/`, and the stories beneath it
+Ten milestones, fifty-two stories. Each is an epic under `.isu/`, and the stories beneath it
 carry their own briefs and their `**Done**` records — so the state of the build is
 `isu board`, not a table somebody has to remember to edit.
 

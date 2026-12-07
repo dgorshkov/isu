@@ -68,7 +68,7 @@
 <h2 id="no-downloaded-attachments">No downloaded attachments</h2>
 <p>GitHub&#39;s assets want a browser session on a private repository, so an import records the links and leaves them resolvable where they already live. An importer whose completeness depends on winning a race against an expiring token is one that half-works on exactly the repositories people most want migrated.</p>
 <h2 id="no-archive-directory">No archive directory</h2>
-<p>Resolved issues stay in <code>issues/</code>. There is no <code>fixed/</code> and no archive command: state lives in the file, so moving the file would be storing the state twice and leaving somebody to keep the two in step.</p>
+<p>Resolved issues stay in <code>.isu/</code>. There is no <code>fixed/</code> and no archive command: state lives in the file, so moving the file would be storing the state twice and leaving somebody to keep the two in step.</p>
 <h2 id="no-renumbering">No renumbering</h2>
 <p>Ids are permanent from creation. There is no <code>isu renumber</code>, because <code>blocked_by</code> on one branch has to keep pointing at the right issue while a hundred other branches are in flight.</p>
 <h2 id="no-notifications-and-no-email">No notifications, and no email</h2>

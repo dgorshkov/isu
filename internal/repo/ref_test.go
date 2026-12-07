@@ -185,9 +185,9 @@ func TestLoadRefIgnoresEverythingThatIsNotAnIssueReadme(t *testing.T) {
 		Issue("AR-7f3akq",
 			gittest.Attachment("repro.har", "{}\n"),
 			gittest.Comment("2026-08-24-support-01.md", "Seen it too.\n")).
-		File("issues/README.md", "# how this directory works\n").
-		File("issues/AR-40b1cc/notes/deep.md", "not a README\n").
-		File("docs/AR-39ka2p/README.md", "not under issues/\n").
+		File(".isu/README.md", "# how this directory works\n").
+		File(".isu/AR-40b1cc/notes/deep.md", "not a README\n").
+		File("docs/AR-39ka2p/README.md", "not under .isu/\n").
 		Commit("an issue and some decoys")
 
 	set, err := open(t, r).LoadRef(t.Context(), gittest.DefaultBranch)
@@ -201,8 +201,8 @@ func TestLoadRefIgnoresEverythingThatIsNotAnIssueReadme(t *testing.T) {
 func TestLoadRefReportsAnIssueItCannotRead(t *testing.T) {
 	r := gittest.New(t).
 		Issue("AR-7f3akq").
-		File("issues/AR-40b1cc/README.md", "no frontmatter here\n").
-		File("issues/AR-39ka2p/README.md", "---\nschema: 99\nid: AR-39ka2p\n---\n").
+		File(".isu/AR-40b1cc/README.md", "no frontmatter here\n").
+		File(".isu/AR-39ka2p/README.md", "---\nschema: 99\nid: AR-39ka2p\n---\n").
 		Commit("one good issue and two bad ones")
 
 	set, err := open(t, r).LoadRef(t.Context(), gittest.DefaultBranch)
@@ -214,20 +214,20 @@ func TestLoadRefReportsAnIssueItCannotRead(t *testing.T) {
 	broken := map[string]string{}
 	for _, b := range set.Broken {
 		broken[b.ID] = b.Err.Error()
-		require.Equal(t, "issues/"+b.ID+"/README.md", b.Path)
+		require.Equal(t, ".isu/"+b.ID+"/README.md", b.Path)
 	}
 
 	require.Contains(t, broken["AR-40b1cc"], "must open with ---")
 	require.Contains(t, broken["AR-39ka2p"], "version 99")
 }
 
-// A folder under issues/ whose name cannot be an id is somebody's mistake, not
+// A folder under .isu/ whose name cannot be an id is somebody's mistake, not
 // a file to skip. Skipping it makes the issue disappear from the board with
 // nothing said.
 func TestLoadRefReportsAFolderThatCannotBeAnID(t *testing.T) {
 	r := gittest.New(t).
 		Issue("AR-7f3akq").
-		File("issues/not an id/README.md", "---\nschema: 1\n---\n").
+		File(".isu/not an id/README.md", "---\nschema: 1\n---\n").
 		Commit("a folder nobody can name")
 
 	set, err := open(t, r).LoadRef(t.Context(), gittest.DefaultBranch)
@@ -237,7 +237,7 @@ func TestLoadRefReportsAFolderThatCannotBeAnID(t *testing.T) {
 	require.Len(t, set.Broken, 1)
 	require.Equal(t, "not an id", set.Broken[0].ID)
 	require.ErrorContains(t, set.Broken[0].Err, "cannot be an issue id")
-	require.Contains(t, set.Broken[0].String(), "issues/not an id/README.md")
+	require.Contains(t, set.Broken[0].String(), ".isu/not an id/README.md")
 }
 
 // Broken comes back in a stable order, or two runs of `isu check` on the same
@@ -245,7 +245,7 @@ func TestLoadRefReportsAFolderThatCannotBeAnID(t *testing.T) {
 func TestLoadRefSortsWhatItCouldNotRead(t *testing.T) {
 	r := gittest.New(t)
 	for _, id := range []string{"AR-zzzzzz", "AR-mmmmmm", "AR-aaaaaa"} {
-		r.File("issues/"+id+"/README.md", "not an issue\n")
+		r.File(".isu/"+id+"/README.md", "not an issue\n")
 	}
 	r.Commit("three bad issues")
 

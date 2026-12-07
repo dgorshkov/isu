@@ -115,13 +115,13 @@ func TestTheFolderActionSaysWhenTheFolderWillNotOpen(t *testing.T) {
 
 	r := configured(t).Issue("ISU-7f3akq").Commit("report one issue")
 
-	dir := filepath.Join(r.Dir(), "issues", "ISU-7f3akq")
+	dir := filepath.Join(r.Dir(), ".isu", "ISU-7f3akq")
 	require.NoError(t, os.RemoveAll(dir))
 	require.NoError(t, os.WriteFile(dir, []byte("not a folder\n"), 0o600))
 
 	_, err := wiring(t, r, "").Folder("ISU-7f3akq")
 
-	require.ErrorContains(t, err, "issues/ISU-7f3akq")
+	require.ErrorContains(t, err, ".isu/ISU-7f3akq")
 }
 
 // Claiming through the interface is `isu claim`, and it refuses what `isu

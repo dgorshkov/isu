@@ -91,7 +91,7 @@ func TestASpikeIsResolvedByTheAnswerBesideTheQuestion(t *testing.T) {
 	require.Equal(t, "evidence", found.Check)
 	require.Contains(t, found.Message, "holds nothing but its README")
 
-	// Code outside issues/ is not what a spike owes anybody, so it does not
+	// Code outside .isu/ is not what a spike owes anybody, so it does not
 	// answer this one.
 	r.File("login.go", "package login\n").Commit("write some code instead")
 	require.Len(t, rules(t, r).Findings, 1)
@@ -213,7 +213,7 @@ func TestAnIssueTheBranchDidNotTouchIsNotItsBusiness(t *testing.T) {
 }
 
 // An import writes thousands of issues that were closed years ago, on a branch
-// that changes nothing outside issues/ because there is nothing else to change.
+// that changes nothing outside .isu/ because there is nothing else to change.
 // Nothing anybody was tracking was marked done, so nothing is owed.
 func TestAnIssueThatArrivesAlreadyResolvedIsNotAResolution(t *testing.T) {
 	t.Parallel()

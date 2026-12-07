@@ -46,14 +46,15 @@
 </nav>
 <p>An issue is a folder. Everything else follows from that, and everything below is fixed for schema version 1.</p>
 <h2 id="the-folder">The folder</h2>
-<div class="scroller sketch" tabindex="0" role="group" aria-label="example, not run"><pre><code>issues/
+<div class="scroller sketch" tabindex="0" role="group" aria-label="example, not run"><pre><code>.isu/
   APP-7f3akq/
     README.md                    the issue
     repro.har                    attachments live with the issue
     comments/
       2026-08-24-support-01.md   append-only, one file per comment</code></pre></div>
 <p><code>README.md</code> so that a forge renders the issue when you browse to the folder. Comment files are <code>&lt;date&gt;-&lt;author&gt;-&lt;nn&gt;.md</code>, and the two-digit sequence is not decoration: without it, a second comment by the same author on the same day silently overwrites the first.</p>
-<p>Resolved issues stay in <code>issues/</code>. There is no <code>fixed/</code> directory and no archive command: state lives in the file, so moving the file would be storing the state twice.</p>
+<p>Resolved issues stay in <code>.isu/</code>. There is no <code>fixed/</code> directory and no archive command: state lives in the file, so moving the file would be storing the state twice.</p>
+<p>Issues used to live in <code>issues/</code>. isu no longer reads them there: move the folder with <code>git mv issues .isu</code>. History is read from both places, so the move does not lose when an issue was resolved or whether it was reopened.</p>
 <h2 id="the-frontmatter">The frontmatter</h2>
 <div class="scroller sketch" tabindex="0" role="group" aria-label="example, not run"><pre><code>---
 schema: 1              required, integer, the on-disk format version
@@ -91,17 +92,17 @@ Free-form markdown body.</code></pre></div>
 <tr>
 <td><code>bug</code></td>
 <td><code>repro</code></td>
-<td>a change outside <code>issues/</code></td>
+<td>a change outside <code>.isu/</code></td>
 </tr>
 <tr>
 <td><code>story</code></td>
 <td><code>acceptance</code></td>
-<td>a change outside <code>issues/</code></td>
+<td>a change outside <code>.isu/</code></td>
 </tr>
 <tr>
 <td><code>chore</code></td>
 <td>—</td>
-<td>a change outside <code>issues/</code></td>
+<td>a change outside <code>.isu/</code></td>
 </tr>
 <tr>
 <td><code>spike</code></td>

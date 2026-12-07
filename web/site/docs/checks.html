@@ -111,8 +111,8 @@ main ← isu/APP-9cx2rt · 7 checks · nothing to report · remote refs 1h ago</
 <div class="scroller ran" tabindex="0" role="group" aria-label="terminal output"><pre><code>$ isu check
 main ← isu/APP-9cx2rt · 9 checks · 1 failure · remote refs 1h ago
 
-fail  evidence  APP-9cx2rt  resolved on this branch, which changes nothing outside issues/: a claim writes `state: resolved` and touches nothing else, so this is a claim and not a resolution</code></pre></div>
-<p>What counts as work depends on the type. A bug, a story or a chore needs a change outside <code>issues/</code>. A spike needs a file in the issue&#39;s own folder that is not <code>README.md</code>, because a spike is answered rather than fixed and the artifact is the answer. A drop needs a <code>reason</code> and a <code>resolution</code> from the enum.</p>
+fail  evidence  APP-9cx2rt  resolved on this branch, which changes nothing outside .isu/: a claim writes `state: resolved` and touches nothing else, so this is a claim and not a resolution</code></pre></div>
+<p>What counts as work depends on the type. A bug, a story or a chore needs a change outside <code>.isu/</code>. A spike needs a file in the issue&#39;s own folder that is not <code>README.md</code>, because a spike is answered rather than fixed and the artifact is the answer. A drop needs a <code>reason</code> and a <code>resolution</code> from the enum.</p>
 <p>The rule reads the branch and not the board, so an issue no commit on the branch touched is not its business. A pull request is answerable for what it changed.</p>
 <h2 id="owner-is-expensive-to-change-on-purpose">Owner is expensive to change on purpose</h2>
 <p><code>owner</code> is the accountable human, set at triage. A commit whose author is listed under <code>agents</code> in <code>.isu.yml</code> and which changes an issue&#39;s <code>owner</code> is a failure — an agent may do the work, but it may not decide who answers for it.</p>

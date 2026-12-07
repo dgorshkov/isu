@@ -112,7 +112,7 @@ func TestAnIssueDeletedAndReportedAgainIsAReopen(t *testing.T) {
 		Issue("ISU-7f3akq").Commit("report ISU-7f3akq").
 		Issue("ISU-7f3akq", gittest.State("resolved")).Commit("resolve ISU-7f3akq")
 
-	r.Git("rm", "--quiet", "-r", "--", "issues/ISU-7f3akq")
+	r.Git("rm", "--quiet", "-r", "--", ".isu/ISU-7f3akq")
 	r.Commit("delete the folder").
 		Issue("ISU-7f3akq").Commit("report it again")
 

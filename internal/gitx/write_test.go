@@ -23,10 +23,10 @@ func TestBuildTreeWritesWithoutTouchingTheWorkingTree(t *testing.T) {
 
 	r := gittest.New(t).Issue("ISU-aaaaaa").Commit("add ISU-aaaaaa")
 	g := open(t, r)
-	before := r.ReadFile("issues/ISU-aaaaaa/README.md")
+	before := r.ReadFile(".isu/ISU-aaaaaa/README.md")
 
 	tree, err := g.BuildTree(t.Context(), gittest.DefaultBranch, []gitx.TreeEdit{{
-		Path: "issues/ISU-aaaaaa/README.md",
+		Path: ".isu/ISU-aaaaaa/README.md",
 		Blob: []byte("rewritten\n"),
 	}})
 	require.NoError(t, err)
@@ -35,7 +35,7 @@ func TestBuildTreeWritesWithoutTouchingTheWorkingTree(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, g.UpdateRef(t.Context(), "refs/heads/side", commit, gitx.ZeroOID))
 
-	blob, err := g.Show(t.Context(), "side:issues/ISU-aaaaaa/README.md")
+	blob, err := g.Show(t.Context(), "side:.isu/ISU-aaaaaa/README.md")
 	require.NoError(t, err)
 	require.Equal(t, "rewritten\n", string(blob))
 
@@ -43,7 +43,7 @@ func TestBuildTreeWritesWithoutTouchingTheWorkingTree(t *testing.T) {
 	// index. That is the whole reason M4 builds commits this way rather than
 	// checking a branch out to write one line into it — a claim must work from
 	// a dirty tree, and a claim that loses its race must leave nothing behind.
-	require.Equal(t, before, r.ReadFile("issues/ISU-aaaaaa/README.md"))
+	require.Equal(t, before, r.ReadFile(".isu/ISU-aaaaaa/README.md"))
 	require.Equal(t, gittest.DefaultBranch, r.Git("rev-parse", "--abbrev-ref", "HEAD"))
 	require.Empty(t, r.Git("status", "--porcelain"))
 }
@@ -55,7 +55,7 @@ func TestBuildTreeAddsAPathThatIsNotThereYet(t *testing.T) {
 	g := open(t, r)
 
 	tree, err := g.BuildTree(t.Context(), gittest.DefaultBranch, []gitx.TreeEdit{{
-		Path: "issues/ISU-bbbbbb/README.md",
+		Path: ".isu/ISU-bbbbbb/README.md",
 		Blob: []byte("new\n"),
 	}})
 	require.NoError(t, err)
@@ -64,7 +64,7 @@ func TestBuildTreeAddsAPathThatIsNotThereYet(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, g.UpdateRef(t.Context(), "refs/heads/side", commit, gitx.ZeroOID))
 
-	blob, err := g.Show(t.Context(), "side:issues/ISU-bbbbbb/README.md")
+	blob, err := g.Show(t.Context(), "side:.isu/ISU-bbbbbb/README.md")
 	require.NoError(t, err)
 	require.Equal(t, "new\n", string(blob))
 }
@@ -76,7 +76,7 @@ func TestBuildTreeFromNothingIsTheFirstCommit(t *testing.T) {
 	g := open(t, r)
 
 	tree, err := g.BuildTree(t.Context(), "", []gitx.TreeEdit{{
-		Path: "issues/ISU-cccccc/README.md",
+		Path: ".isu/ISU-cccccc/README.md",
 		Blob: []byte("first\n"),
 	}})
 	require.NoError(t, err)
@@ -85,7 +85,7 @@ func TestBuildTreeFromNothingIsTheFirstCommit(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, g.UpdateRef(t.Context(), "refs/heads/"+gittest.DefaultBranch, commit, ""))
 
-	blob, err := g.Show(t.Context(), gittest.DefaultBranch+":issues/ISU-cccccc/README.md")
+	blob, err := g.Show(t.Context(), gittest.DefaultBranch+":.isu/ISU-cccccc/README.md")
 	require.NoError(t, err)
 	require.Equal(t, "first\n", string(blob))
 }
@@ -167,8 +167,8 @@ func TestAddAndCommitWriteThroughTheWorkingTree(t *testing.T) {
 	r := gittest.New(t).Issue("ISU-aaaaaa").Commit("add ISU-aaaaaa")
 	g := open(t, r)
 
-	r.WriteFile("issues/ISU-aaaaaa/README.md", "edited\n")
-	require.NoError(t, g.Add(t.Context(), "issues/ISU-aaaaaa/README.md"))
+	r.WriteFile(".isu/ISU-aaaaaa/README.md", "edited\n")
+	require.NoError(t, g.Add(t.Context(), ".isu/ISU-aaaaaa/README.md"))
 
 	oid, err := g.Commit(t.Context(), "edit ISU-aaaaaa\n\nIsu-Resolves: ISU-aaaaaa\n")
 	require.NoError(t, err)

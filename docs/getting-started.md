@@ -120,7 +120,7 @@ must not throw away work.
 Claiming an issue and then resolving nothing does not get past `isu check`. A claim writes
 `state: resolved` and touches nothing else, which in the file is indistinguishable from a
 resolution — so the rule reads the diff instead, and refuses a branch that closed a bug without
-changing anything outside `issues/`. There is a worked example of that failure
+changing anything outside `.isu/`. There is a worked example of that failure
 [on the front page](../index.html#checks).
 
 A failure exits 1 and a warning does not: two people about to do the same work is worth saying

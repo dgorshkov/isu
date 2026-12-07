@@ -14,7 +14,7 @@ import (
 	"github.com/dgorshkov/isu/internal/repo"
 )
 
-// What the loader does with the things under issues/ that are not issues, and
+// What the loader does with the things under .isu/ that are not issues, and
 // with a git that fails.
 //
 // Both were reachable and untested. The first half matters because the board
@@ -28,14 +28,14 @@ import (
 // message a user sees when their repository is not what isu expected, and an
 // untested error path is a message nobody has ever read.
 
-// A folder under issues/ whose name cannot be an id is reported rather than
+// A folder under .isu/ whose name cannot be an id is reported rather than
 // skipped, wherever it appears. Trunk's copy of that rule had a test; the
 // branch's did not.
 func TestABranchThatAddsAnIllegalFolderNameIsReported(t *testing.T) {
 	r := gittest.New(t).
 		Issue("ISU-7f3akq").Commit("report ISU-7f3akq").
 		Branch("wip").Checkout("wip").
-		File("issues/ISU 7f3akq/README.md", "---\nschema: 1\nid: ISU-7f3akq\n---\n").
+		File(".isu/ISU 7f3akq/README.md", "---\nschema: 1\nid: ISU-7f3akq\n---\n").
 		Commit("a folder whose name is not an id").
 		Checkout(gittest.DefaultBranch)
 
@@ -51,12 +51,12 @@ func TestABranchThatAddsAnIllegalFolderNameIsReported(t *testing.T) {
 	require.ErrorContains(t, onBranch.Broken[0].Err, "cannot be an issue id")
 }
 
-// `issues/README.md` explaining the directory to a newcomer is not an issue.
+// `.isu/README.md` explaining the directory to a newcomer is not an issue.
 // The loader's own comment says so; nothing asserted it.
 func TestTheIssuesDirectoryReadmeIsNotAnIssue(t *testing.T) {
 	r := gittest.New(t).
 		Issue("ISU-7f3akq").
-		File("issues/README.md", "# Issues\n\nOne folder per issue.\n").
+		File(".isu/README.md", "# Issues\n\nOne folder per issue.\n").
 		Commit("an explainer beside the issues")
 
 	loader := open(t, r)
@@ -78,15 +78,15 @@ func TestTheIssuesDirectoryReadmeIsNotAnIssue(t *testing.T) {
 }
 
 // A branch that changes an attachment or a comment has changed something under
-// issues/ without changing an issue. The diff names it; the loader must not
+// .isu/ without changing an issue. The diff names it; the loader must not
 // mistake it for one.
 func TestABranchThatChangesOnlyAnAttachmentChangesNoIssue(t *testing.T) {
 	r := gittest.New(t).
 		Issue("ISU-7f3akq", gittest.Attachment("repro.har", "{}\n")).
 		Commit("report ISU-7f3akq with a recording").
 		Branch("wip").Checkout("wip").
-		File("issues/ISU-7f3akq/repro.har", "{\"log\": []}\n").
-		File("issues/ISU-7f3akq/comments/2026-08-29-sam-01.md", "Still broken.\n").
+		File(".isu/ISU-7f3akq/repro.har", "{\"log\": []}\n").
+		File(".isu/ISU-7f3akq/comments/2026-08-29-sam-01.md", "Still broken.\n").
 		Commit("a better recording, and a comment").
 		Checkout(gittest.DefaultBranch)
 
@@ -111,10 +111,10 @@ func TestTwoRefsSharingOneUnreadableFileEachReportIt(t *testing.T) {
 	r := gittest.New(t).
 		Issue("ISU-7f3akq").Commit("report ISU-7f3akq").
 		Branch("one").Checkout("one").
-		File("issues/ISU-40b1cc/README.md", broken).Commit("a file this build cannot read").
+		File(".isu/ISU-40b1cc/README.md", broken).Commit("a file this build cannot read").
 		Checkout(gittest.DefaultBranch).
 		Branch("two").Checkout("two").
-		File("issues/ISU-40b1cc/README.md", broken).Commit("the same file again").
+		File(".isu/ISU-40b1cc/README.md", broken).Commit("the same file again").
 		Checkout(gittest.DefaultBranch)
 
 	board, err := open(t, r).LoadBoard(t.Context(), repo.BoardSpec{Trunk: gittest.DefaultBranch})
@@ -133,8 +133,8 @@ func TestTwoRefsSharingOneUnreadableFileEachReportIt(t *testing.T) {
 // would hide a file nobody has fixed.
 func TestFixingOneBrokenIssueLeavesTheOtherBroken(t *testing.T) {
 	r := gittest.New(t).
-		File("issues/ISU-7f3akq/README.md", "no frontmatter here\n").
-		File("issues/ISU-40b1cc/README.md", "nor here\n").
+		File(".isu/ISU-7f3akq/README.md", "no frontmatter here\n").
+		File(".isu/ISU-40b1cc/README.md", "nor here\n").
 		Commit("two unreadable issues").
 		Branch("fix").Checkout("fix").
 		Issue("ISU-7f3akq").Commit("fix one of them").

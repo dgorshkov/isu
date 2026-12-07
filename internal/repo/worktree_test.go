@@ -56,7 +56,7 @@ func TestLoadWorktreeSeesAnUncommittedStateFlip(t *testing.T) {
 func TestLoadWorktreeReportsAHalfWrittenIssueRatherThanFailing(t *testing.T) {
 	r := gittest.New(t).
 		Issue("AR-7f3akq").
-		WriteFile("issues/AR-40b1cc/README.md", "---\nid: AR-40b1cc\n").
+		WriteFile(".isu/AR-40b1cc/README.md", "---\nid: AR-40b1cc\n").
 		Commit("one good issue")
 
 	set, err := open(t, r).LoadWorktree(t.Context())
@@ -70,13 +70,13 @@ func TestLoadWorktreeReportsAHalfWrittenIssueRatherThanFailing(t *testing.T) {
 
 func TestLoadWorktreeHonoursGitignore(t *testing.T) {
 	r := gittest.New(t).
-		File(".gitignore", "issues/AR-40b1cc/\nissues/*/scratch.md\n").
+		File(".gitignore", ".isu/AR-40b1cc/\n.isu/*/scratch.md\n").
 		Issue("AR-7f3akq").
 		Commit("one issue and an ignore file").
-		WriteFile("issues/AR-40b1cc/README.md",
+		WriteFile(".isu/AR-40b1cc/README.md",
 			"---\nschema: 1\nid: AR-40b1cc\ntitle: ignored\ntype: chore\n"+
 				"state: open\nowner: tester\ncreated: 2026-08-24\n---\n").
-		WriteFile("issues/AR-7f3akq/scratch.md", "a scratch file\n")
+		WriteFile(".isu/AR-7f3akq/scratch.md", "a scratch file\n")
 
 	set, err := open(t, r).LoadWorktree(t.Context())
 	require.NoError(t, err)
@@ -90,7 +90,7 @@ func TestLoadWorktreeHonoursGitignore(t *testing.T) {
 func TestLoadWorktreeKeepsATrackedIssueThatGitignoreAlsoMatches(t *testing.T) {
 	r := gittest.New(t).
 		Issue("AR-7f3akq").Commit("add AR-7f3akq").
-		File(".gitignore", "issues/AR-7f3akq/\n").Commit("ignore it after the fact")
+		File(".gitignore", ".isu/AR-7f3akq/\n").Commit("ignore it after the fact")
 
 	set, err := open(t, r).LoadWorktree(t.Context())
 	require.NoError(t, err)
@@ -102,9 +102,9 @@ func TestLoadWorktreeIgnoresEverythingThatIsNotAnIssueReadme(t *testing.T) {
 		Issue("AR-7f3akq",
 			gittest.Attachment("repro.har", "{}\n"),
 			gittest.Comment("2026-08-24-support-01.md", "Seen it too.\n")).
-		File("issues/README.md", "# how this directory works\n").
-		File("issues/AR-40b1cc/notes/deep.md", "not a README\n").
-		File("docs/AR-39ka2p/README.md", "not under issues/\n").
+		File(".isu/README.md", "# how this directory works\n").
+		File(".isu/AR-40b1cc/notes/deep.md", "not a README\n").
+		File("docs/AR-39ka2p/README.md", "not under .isu/\n").
 		Commit("an issue and some decoys")
 
 	set, err := open(t, r).LoadWorktree(t.Context())
@@ -122,13 +122,13 @@ func TestLoadWorktreeWithNoIssuesDirectory(t *testing.T) {
 	require.Empty(t, set.Broken)
 }
 
-// A plain file where issues/ belongs is not an empty board, and reading it as
+// A plain file where .isu/ belongs is not an empty board, and reading it as
 // one would hide the mistake.
 func TestLoadWorktreeRefusesAFileWhereIssuesBelongs(t *testing.T) {
-	r := gittest.New(t).File("issues", "not a directory\n").Commit("a file named issues")
+	r := gittest.New(t).File(".isu", "not a directory\n").Commit("a file named issues")
 
 	_, err := open(t, r).LoadWorktree(t.Context())
-	require.ErrorContains(t, err, "issues")
+	require.ErrorContains(t, err, ".isu")
 }
 
 func TestLoadWorktreeOnAnEmptyRepository(t *testing.T) {
@@ -163,7 +163,7 @@ func TestLoadWorktreeAndLoadRefAgreeOnACleanCheckout(t *testing.T) {
 func TestLoadWorktreeSortsWhatItCouldNotRead(t *testing.T) {
 	r := gittest.New(t)
 	for _, id := range []string{"AR-zzzzzz", "AR-mmmmmm", "AR-aaaaaa"} {
-		r.WriteFile("issues/"+id+"/README.md", "not an issue\n")
+		r.WriteFile(".isu/"+id+"/README.md", "not an issue\n")
 	}
 
 	set, err := open(t, r).LoadWorktree(t.Context())
@@ -180,7 +180,7 @@ func TestLoadWorktreeSortsWhatItCouldNotRead(t *testing.T) {
 func TestLoadWorktreeReportsAFolderThatCannotBeAnID(t *testing.T) {
 	r := gittest.New(t).
 		Issue("AR-7f3akq").
-		WriteFile("issues/not an id/README.md", "---\nschema: 1\n---\n")
+		WriteFile(".isu/not an id/README.md", "---\nschema: 1\n---\n")
 
 	set, err := open(t, r).LoadWorktree(t.Context())
 	require.NoError(t, err)
@@ -199,14 +199,14 @@ func TestLoadWorktreeRefusesAReadmeThatIsNotARegularFile(t *testing.T) {
 
 	r := gittest.New(t).Issue("AR-7f3akq")
 
-	require.NoError(t, os.MkdirAll(filepath.Join(r.Dir(), "issues", "AR-40b1cc"), 0o750))
+	require.NoError(t, os.MkdirAll(filepath.Join(r.Dir(), ".isu", "AR-40b1cc"), 0o750))
 	require.NoError(t, os.Symlink(
-		filepath.Join(r.Dir(), "issues", "AR-7f3akq", "README.md"),
-		filepath.Join(r.Dir(), "issues", "AR-40b1cc", "README.md")))
+		filepath.Join(r.Dir(), ".isu", "AR-7f3akq", "README.md"),
+		filepath.Join(r.Dir(), ".isu", "AR-40b1cc", "README.md")))
 
 	// A directory where the README belongs is the same question with a
 	// different answer from the filesystem.
-	require.NoError(t, os.MkdirAll(filepath.Join(r.Dir(), "issues", "AR-39ka2p", "README.md"), 0o750))
+	require.NoError(t, os.MkdirAll(filepath.Join(r.Dir(), ".isu", "AR-39ka2p", "README.md"), 0o750))
 
 	set, err := open(t, r).LoadWorktree(t.Context())
 	require.NoError(t, err)
@@ -224,7 +224,7 @@ func TestLoadWorktreeReportsAReadmeItCannotRead(t *testing.T) {
 	}
 
 	r := gittest.New(t).Issue("AR-7f3akq")
-	require.NoError(t, os.Chmod(filepath.Join(r.Dir(), "issues", "AR-7f3akq", "README.md"), 0o000))
+	require.NoError(t, os.Chmod(filepath.Join(r.Dir(), ".isu", "AR-7f3akq", "README.md"), 0o000))
 
 	set, err := open(t, r).LoadWorktree(t.Context())
 	require.NoError(t, err, "one unreadable file is not the end of the board")

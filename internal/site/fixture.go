@@ -175,7 +175,7 @@ func (s *scratch) issueFile(i *issue.Issue) *scratch {
 	i.Schema = issue.CurrentSchema
 	i.Folder = i.ID
 
-	return s.file("issues/"+i.ID+"/README.md", string(i.Encode()))
+	return s.file(".isu/"+i.ID+"/README.md", string(i.Encode()))
 }
 
 // commit writes everything staged on the current branch as one commit.
@@ -441,7 +441,7 @@ func build(s *scratch) {
 
 	// A spike is answered by a file beside it, not by a change to the product.
 	s.at(9*day).
-		file("issues/"+idSpike+"/findings.md",
+		file(".isu/"+idSpike+"/findings.md",
 			"# What a declined card costs\n\n£4.10 per account, mostly in support time.\n").
 		issueFile(&issue.Issue{
 			ID: idSpike, Title: "What does a failed payment cost us?",

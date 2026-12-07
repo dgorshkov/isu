@@ -15,7 +15,7 @@ import (
 
 // issueDir is where the harness puts the issue it was asked for.
 func issueDir(r *gittest.Repo, id string) string {
-	return filepath.Join(r.Dir(), "issues", id)
+	return filepath.Join(r.Dir(), ".isu", id)
 }
 
 func TestLoadReadsTheWholeFolder(t *testing.T) {
@@ -90,7 +90,7 @@ func TestWriteAnUnmodifiedIssueIsAZeroLengthDiff(t *testing.T) {
 			require.True(t, ok, "every fixture declares an id")
 
 			r := gittest.New(t).
-				File("issues/"+id+"/README.md", string(body)).
+				File(".isu/"+id+"/README.md", string(body)).
 				Commit("add " + id)
 
 			f, err := issue.Load(issueDir(r, id))
@@ -119,7 +119,7 @@ func TestWriteAModifiedIssueTouchesOnlyTheLineThatChanged(t *testing.T) {
 	f.Issue.State = issue.StateResolved
 	require.NoError(t, f.Write())
 
-	diff := r.Git("diff", "--unified=0", "--", "issues/ISU-7f3akq/README.md")
+	diff := r.Git("diff", "--unified=0", "--", ".isu/ISU-7f3akq/README.md")
 
 	var changed []string
 	for _, line := range strings.Split(diff, "\n") {
@@ -135,7 +135,7 @@ func TestWriteAModifiedIssueTouchesOnlyTheLineThatChanged(t *testing.T) {
 func TestWriteCreatesTheFolder(t *testing.T) {
 	t.Parallel()
 
-	dir := filepath.Join(t.TempDir(), "issues", "ISU-7f3akq")
+	dir := filepath.Join(t.TempDir(), ".isu", "ISU-7f3akq")
 
 	f := &issue.Folder{
 		Path: dir,
@@ -424,7 +424,7 @@ func TestWriteRejects(t *testing.T) {
 	t.Run("a folder whose parent is a file", func(t *testing.T) {
 		t.Parallel()
 
-		parent := filepath.Join(t.TempDir(), "issues")
+		parent := filepath.Join(t.TempDir(), ".isu")
 		require.NoError(t, os.WriteFile(parent, []byte("not a folder"), 0o644))
 
 		f := &issue.Folder{Path: filepath.Join(parent, "ISU-7f3akq"), Issue: &issue.Issue{}}

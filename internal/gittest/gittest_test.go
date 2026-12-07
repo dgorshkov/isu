@@ -50,7 +50,7 @@ func TestIssueWritesAnIssueFolderAndStagesIt(t *testing.T) {
 		gittest.Attachment("repro.har", "{}\n"),
 	)
 
-	readme := r.ReadFile("issues/AR-7f3akq/README.md")
+	readme := r.ReadFile(".isu/AR-7f3akq/README.md")
 	require.True(t, strings.HasPrefix(readme, "---\n"), "frontmatter opens the file")
 	for _, line := range []string{
 		"schema: 1",
@@ -68,23 +68,23 @@ func TestIssueWritesAnIssueFolderAndStagesIt(t *testing.T) {
 	require.True(t, strings.HasSuffix(readme, "Free-form markdown body.\n"))
 
 	require.Equal(t, "Seen it too.\n",
-		r.ReadFile("issues/AR-7f3akq/comments/2026-08-24-support-01.md"))
-	require.Equal(t, "{}\n", r.ReadFile("issues/AR-7f3akq/repro.har"))
+		r.ReadFile(".isu/AR-7f3akq/comments/2026-08-24-support-01.md"))
+	require.Equal(t, "{}\n", r.ReadFile(".isu/AR-7f3akq/repro.har"))
 
 	// Written and staged, but not committed: what is on disk and what is in the
 	// index are different questions and M2-S3 tests both.
 	require.Empty(t, r.Git("diff", "--name-only"), "the issue is staged")
 	require.Equal(t,
-		"issues/AR-7f3akq/README.md\n"+
-			"issues/AR-7f3akq/comments/2026-08-24-support-01.md\n"+
-			"issues/AR-7f3akq/repro.har",
+		".isu/AR-7f3akq/README.md\n"+
+			".isu/AR-7f3akq/comments/2026-08-24-support-01.md\n"+
+			".isu/AR-7f3akq/repro.har",
 		r.Git("diff", "--cached", "--name-only"))
 }
 
 func TestIssueDefaultsToAValidOpenChore(t *testing.T) {
 	r := gittest.New(t).Issue("AR-40b1cc")
 
-	readme := r.ReadFile("issues/AR-40b1cc/README.md")
+	readme := r.ReadFile(".isu/AR-40b1cc/README.md")
 	require.Contains(t, readme, "schema: 1\n")
 	require.Contains(t, readme, "id: AR-40b1cc\n")
 	require.Contains(t, readme, "type: chore\n", "chore is the only type needing no extra field")
@@ -108,17 +108,17 @@ func TestIssueWritesAnEpicAndAChildThatPointsAtIt(t *testing.T) {
 			gittest.Comment("2026-08-24-support-01", "The extension is optional.\n"),
 		)
 
-	epic := r.ReadFile("issues/AR-40b1cc/README.md")
+	epic := r.ReadFile(".isu/AR-40b1cc/README.md")
 	require.NotContains(t, epic, "state:", "an epic's status is the fold over its children")
 	require.Contains(t, epic, "type: epic\n")
 	require.True(t, strings.HasSuffix(epic, "---\n"), "an issue may have no body at all")
 
-	child := r.ReadFile("issues/AR-7f3akq/README.md")
+	child := r.ReadFile(".isu/AR-7f3akq/README.md")
 	require.Contains(t, child, "parent: AR-40b1cc\n")
 	require.Contains(t, child, "blocked_by: AR-39ka2p, AR-4820qx\n")
 
 	require.Equal(t, "The extension is optional.\n",
-		r.ReadFile("issues/AR-7f3akq/comments/2026-08-24-support-01.md"))
+		r.ReadFile(".isu/AR-7f3akq/comments/2026-08-24-support-01.md"))
 }
 
 func TestBranchesIsEmptyUntilTheFirstCommit(t *testing.T) {
@@ -139,7 +139,7 @@ func TestCommitRecordsExactlyWhatWasStaged(t *testing.T) {
 	require.Equal(t, "add AR-7f3akq", r.Git("log", "--format=%s"))
 	require.Equal(t, "1", r.Git("rev-list", "--count", "HEAD"))
 	require.Equal(t,
-		"README.md\nissues/AR-7f3akq/README.md",
+		".isu/AR-7f3akq/README.md\nREADME.md",
 		r.Git("ls-tree", "-r", "--name-only", "HEAD"))
 	require.Empty(t, r.Git("status", "--porcelain"), "nothing is left behind uncommitted")
 	require.Equal(t, r.Git("rev-parse", "HEAD"), r.Head())
@@ -159,11 +159,11 @@ func TestBranchCreatesWithoutSwitchingAndCheckoutSwitches(t *testing.T) {
 		Commit("resolve AR-7f3akq")
 
 	require.Equal(t, "isu/AR-7f3akq", r.Git("branch", "--show-current"))
-	require.Contains(t, r.ReadFile("issues/AR-7f3akq/README.md"), "state: resolved\n")
+	require.Contains(t, r.ReadFile(".isu/AR-7f3akq/README.md"), "state: resolved\n")
 
 	r.Checkout(gittest.DefaultBranch)
 	require.Equal(t, trunk, r.Head(), "trunk did not move")
-	require.Contains(t, r.ReadFile("issues/AR-7f3akq/README.md"), "state: open\n")
+	require.Contains(t, r.ReadFile(".isu/AR-7f3akq/README.md"), "state: open\n")
 }
 
 func TestMergeMakesAMergeCommitWithTwoParents(t *testing.T) {
@@ -177,7 +177,7 @@ func TestMergeMakesAMergeCommitWithTwoParents(t *testing.T) {
 	parents := strings.Fields(r.Git("rev-list", "--parents", "-n", "1", "HEAD"))
 	require.Len(t, parents, 3, "a merge commit is its own sha plus two parents")
 
-	require.Contains(t, r.ReadFile("issues/AR-7f3akq/README.md"), "state: resolved\n")
+	require.Contains(t, r.ReadFile(".isu/AR-7f3akq/README.md"), "state: resolved\n")
 	require.Equal(t, "0", r.Git("rev-list", "--count", "isu/AR-7f3akq", "--not", "HEAD"),
 		"every commit on the branch is now reachable from trunk")
 }
@@ -198,7 +198,7 @@ func TestSquashMergeLandsOneCommitThatDoesNotReachTheBranch(t *testing.T) {
 	parents := strings.Fields(r.Git("rev-list", "--parents", "-n", "1", "HEAD"))
 	require.Len(t, parents, 2, "a squash merge has one parent, not two")
 
-	require.Contains(t, r.ReadFile("issues/AR-7f3akq/README.md"), "state: resolved\n")
+	require.Contains(t, r.ReadFile(".isu/AR-7f3akq/README.md"), "state: resolved\n")
 	require.FileExists(t, filepath.Join(r.Dir(), "fix.go"))
 
 	_, err := r.Try("merge-base", "--is-ancestor", "isu/AR-7f3akq", "HEAD")
@@ -211,7 +211,7 @@ func TestRevertUndoesACommit(t *testing.T) {
 		Issue("AR-7f3akq", gittest.State("resolved")).Commit("resolve AR-7f3akq").
 		Revert("HEAD")
 
-	require.Contains(t, r.ReadFile("issues/AR-7f3akq/README.md"), "state: open\n",
+	require.Contains(t, r.ReadFile(".isu/AR-7f3akq/README.md"), "state: open\n",
 		"reverting the resolve puts the issue back to open, which is `reopened` in M3")
 	require.Equal(t, "3", r.Git("rev-list", "--count", "HEAD"),
 		"a revert is a new commit, not a rewrite")
@@ -322,6 +322,6 @@ func TestTheHarnessIgnoresAnInheritedGitEnvironment(t *testing.T) {
 	require.Equal(t, "1", bystander.Git("rev-list", "--count", "--all"),
 		"the inherited repository must have gained no commits")
 	require.Equal(t, "bystander", bystander.Git("log", "-1", "--format=%s"))
-	require.Empty(t, bystander.Git("ls-tree", "-r", "--name-only", "HEAD", "--", "issues"),
+	require.Empty(t, bystander.Git("ls-tree", "-r", "--name-only", "HEAD", "--", ".isu"),
 		"the inherited repository must have gained no issues")
 }

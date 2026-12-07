@@ -263,7 +263,7 @@ type session struct {
 	git  *gitx.Git
 	repo *repo.Repo
 	cfg  config.Config
-	// root is the top of the working tree, which is where issues/ is anchored
+	// root is the top of the working tree, which is where .isu/ is anchored
 	// however deep in it the user was standing.
 	root string
 	// trunk is the ref this invocation treats as trunk.
@@ -272,7 +272,7 @@ type session struct {
 
 // toplevel is the root of the working tree a directory sits inside.
 //
-// Everything is anchored there — issues/ and .isu.yml both — however deep in it
+// Everything is anchored there — .isu/ and .isu.yml both — however deep in it
 // the user was standing when they typed the command.
 func toplevel(ctx context.Context, dir string) (string, error) {
 	probe, err := gitx.New(dir)

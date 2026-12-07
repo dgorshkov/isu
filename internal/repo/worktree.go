@@ -16,7 +16,7 @@ import (
 //
 // `isu ui` renders what the developer is looking at, not what they have
 // committed, so this is a different path from LoadRef and a much cheaper one:
-// issue folders are one level under issues/, so it is one directory listing and
+// issue folders are one level under .isu/, so it is one directory listing and
 // one read per issue, with no git process for any of it.
 //
 // One git process is spent before the walk, on .gitignore. An ignored issue is
@@ -50,7 +50,7 @@ func (r *Repo) LoadWorktree(ctx context.Context) (*Set, error) {
 	}
 
 	for _, entry := range entries {
-		// Only a directory can be an issue. issues/README.md explaining the
+		// Only a directory can be an issue. .isu/README.md explaining the
 		// directory to a newcomer is a file, and not an issue called README.md.
 		if !entry.IsDir() {
 			continue
@@ -80,7 +80,7 @@ func (r *Repo) loadFolder(set *Set, id string) {
 	// honest, and says so, rather than quietly resolving it.
 	info, err := os.Lstat(full)
 	if errors.Is(err, fs.ErrNotExist) {
-		// A directory under issues/ with no README is not an issue. LoadRef
+		// A directory under .isu/ with no README is not an issue. LoadRef
 		// cannot see one either, so neither does this.
 		return
 	}
@@ -113,7 +113,7 @@ func (r *Repo) loadFolder(set *Set, id string) {
 	set.add(id, path, data)
 }
 
-// ignored is every path under issues/ that git would not track.
+// ignored is every path under .isu/ that git would not track.
 //
 // `--others --ignored --exclude-standard` is git's own answer, rules file by
 // rules file, so the loader does not have a second opinion about what

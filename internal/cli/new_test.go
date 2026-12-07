@@ -24,10 +24,10 @@ func TestNewProducesAValidIssueOnABranchTrunkHasNeverSeen(t *testing.T) {
 	require.True(t, strings.HasPrefix(written.ID, "ISU-"))
 	require.Equal(t, "report/"+written.ID, written.Branch)
 	require.NotEmpty(t, written.Commit)
-	require.Equal(t, []string{"issues/" + written.ID + "/README.md"}, written.Paths)
+	require.Equal(t, []string{".isu/" + written.ID + "/README.md"}, written.Paths)
 
 	// The issue it wrote is one the schema accepts.
-	folder, err := issue.Load(filepath.Join(r.Dir(), "issues", written.ID))
+	folder, err := issue.Load(filepath.Join(r.Dir(), ".isu", written.ID))
 	require.NoError(t, err)
 	require.NoError(t, folder.Issue.Validate())
 	require.Equal(t, "Login retries drop the second attempt", folder.Issue.Title)
@@ -144,11 +144,11 @@ func TestNewEpicHasNoStateAndEveryOtherTypeMustHaveOne(t *testing.T) {
 	written := decode[Write](t, isu(t, r.Dir(), "--json", "new", "--no-branch",
 		"--type", "epic", "--title", "Make login reliable").ok(t))
 
-	folder, err := issue.Load(filepath.Join(r.Dir(), "issues", written.ID))
+	folder, err := issue.Load(filepath.Join(r.Dir(), ".isu", written.ID))
 	require.NoError(t, err)
 	require.Empty(t, folder.Issue.State, "an epic must not declare a state")
 	require.NoError(t, folder.Issue.Validate())
-	require.NotContains(t, r.ReadFile("issues/"+written.ID+"/README.md"), "state:")
+	require.NotContains(t, r.ReadFile(".isu/"+written.ID+"/README.md"), "state:")
 }
 
 func TestNewRefusesATypeWhoseRequiredFieldIsMissing(t *testing.T) {
@@ -227,7 +227,7 @@ func TestNewTakesEveryFieldItOffers(t *testing.T) {
 		"--blocked-by", "ISU-openly,ISU-reopen",
 		"--body", "A paragraph.\n").ok(t))
 
-	folder, err := issue.Load(filepath.Join(r.Dir(), "issues", written.ID))
+	folder, err := issue.Load(filepath.Join(r.Dir(), ".isu", written.ID))
 	require.NoError(t, err)
 
 	got := folder.Issue

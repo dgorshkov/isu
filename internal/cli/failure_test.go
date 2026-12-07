@@ -103,7 +103,7 @@ func TestAWriteRefusesAPathSomethingElseIsAlreadySittingOn(t *testing.T) {
 	isu(t, r.Dir(), "claim", "ISU-openly").ok(t)
 	r.Checkout("isu/ISU-openly")
 
-	readme := filepath.Join(r.Dir(), "issues", "ISU-openly", "README.md")
+	readme := filepath.Join(r.Dir(), ".isu", "ISU-openly", "README.md")
 	require.NoError(t, os.Remove(readme))
 	require.NoError(t, os.Mkdir(readme, 0o755))
 
@@ -112,7 +112,7 @@ func TestAWriteRefusesAPathSomethingElseIsAlreadySittingOn(t *testing.T) {
 	got := isu(t, r.Dir(), "unclaim", "ISU-openly")
 
 	require.Equal(t, 1, got.code)
-	require.Contains(t, got.stderr, "issues/ISU-openly/README.md")
+	require.Contains(t, got.stderr, ".isu/ISU-openly/README.md")
 }
 
 func TestResolveSurvivesAnIssueFileItCannotRead(t *testing.T) {
@@ -120,7 +120,7 @@ func TestResolveSurvivesAnIssueFileItCannotRead(t *testing.T) {
 
 	r := onBranch(t)
 
-	readme := filepath.Join(r.Dir(), "issues", "ISU-openly", "README.md")
+	readme := filepath.Join(r.Dir(), ".isu", "ISU-openly", "README.md")
 	require.NoError(t, os.Remove(readme))
 	require.NoError(t, os.Mkdir(readme, 0o755))
 
@@ -131,7 +131,7 @@ func TestResolveSurvivesAnIssueFileItCannotRead(t *testing.T) {
 		got := isu(t, r.Dir(), args...)
 
 		require.Equal(t, 1, got.code)
-		require.Contains(t, got.stderr, "issues/ISU-openly/README.md")
+		require.Contains(t, got.stderr, ".isu/ISU-openly/README.md")
 	}
 }
 
@@ -139,7 +139,7 @@ func TestResolveSurvivesAnIssueFileThatWillNotDecode(t *testing.T) {
 	t.Parallel()
 
 	r := onBranch(t)
-	r.WriteFile("issues/ISU-openly/README.md", "no frontmatter at all\n")
+	r.WriteFile(".isu/ISU-openly/README.md", "no frontmatter at all\n")
 
 	got := isu(t, r.Dir(), "resolve", "ISU-openly")
 
@@ -152,8 +152,8 @@ func TestNewSurvivesAFolderItCannotWrite(t *testing.T) {
 
 	r := configured(t)
 
-	// issues/ itself is a file, so no issue folder can be made under it.
-	r.File("issues", "not a directory\n").Commit("issues is a file here")
+	// .isu/ itself is a file, so no issue folder can be made under it.
+	r.File(".isu", "not a directory\n").Commit("issues is a file here")
 
 	for _, args := range [][]string{
 		{"new", "--no-branch", "--title", "x", "--repro", "y"},
@@ -162,7 +162,7 @@ func TestNewSurvivesAFolderItCannotWrite(t *testing.T) {
 		got := isu(t, r.Dir(), args...)
 
 		require.Equal(t, 1, got.code)
-		require.Contains(t, got.stderr, "issues")
+		require.Contains(t, got.stderr, ".isu")
 	}
 }
 
@@ -173,7 +173,7 @@ func TestAWriteThatGitRefusesToStageIsReported(t *testing.T) {
 	// a staging failure happens to somebody who has done nothing wrong: they
 	// ignored a directory and forgot.
 	r := configured(t).
-		File(".gitignore", "issues/ISU-ignore/comments/\n").
+		File(".gitignore", ".isu/ISU-ignore/comments/\n").
 		Commit("ignore something")
 
 	r.Issue("ISU-ignore", gittest.Owner("dmitry"), gittest.Type("chore"),
@@ -261,7 +261,7 @@ func TestUnclaimAndTriageSurviveARemoteThatDoesNotAnswer(t *testing.T) {
 
 	// And the state flip is still on the branch: what failed was telling
 	// anybody about it.
-	require.Contains(t, r.Git("show", "isu/ISU-openly:issues/ISU-openly/README.md"),
+	require.Contains(t, r.Git("show", "isu/ISU-openly:.isu/ISU-openly/README.md"),
 		"state: open")
 }
 
@@ -418,7 +418,7 @@ func TestShowSurvivesAFolderThatIsNotAFolder(t *testing.T) {
 		Commit("report ISU-openly")
 
 	// Trunk has a folder; the working tree has a file where it was.
-	dir := filepath.Join(r.Dir(), "issues", "ISU-openly")
+	dir := filepath.Join(r.Dir(), ".isu", "ISU-openly")
 	require.NoError(t, os.RemoveAll(dir))
 	require.NoError(t, os.WriteFile(dir, []byte("not a folder\n"), 0o600))
 
@@ -436,7 +436,7 @@ func TestShowAndCommentSurviveACommentsPathThatIsNotADirectory(t *testing.T) {
 			gittest.Title("Its comments are a file")).
 		Commit("report ISU-openly")
 
-	r.WriteFile("issues/ISU-openly/comments", "a file where a directory belongs\n")
+	r.WriteFile(".isu/ISU-openly/comments", "a file where a directory belongs\n")
 
 	shown := isu(t, r.Dir(), "show", "ISU-openly")
 	require.Equal(t, 1, shown.code)
@@ -460,8 +460,8 @@ func TestShowIgnoresWhatIsNotACommentAndReadsWhatIs(t *testing.T) {
 
 	// A directory and a file that is not markdown, both inside comments/.
 	require.NoError(t, os.Mkdir(
-		filepath.Join(r.Dir(), "issues", "ISU-openly", "comments", "drafts"), 0o755))
-	r.WriteFile("issues/ISU-openly/comments/notes.txt", "not a comment\n")
+		filepath.Join(r.Dir(), ".isu", "ISU-openly", "comments", "drafts"), 0o755))
+	r.WriteFile(".isu/ISU-openly/comments/notes.txt", "not a comment\n")
 
 	payload := decode[ShowPayload](t, isu(t, r.Dir(), "--json", "show", "ISU-openly").ok(t))
 
@@ -477,7 +477,7 @@ func TestShowSurvivesACommentItCannotRead(t *testing.T) {
 			gittest.Title("One of its comments is a broken link")).
 		Commit("report ISU-openly")
 
-	comments := filepath.Join(r.Dir(), "issues", "ISU-openly", "comments")
+	comments := filepath.Join(r.Dir(), ".isu", "ISU-openly", "comments")
 	require.NoError(t, os.MkdirAll(comments, 0o755))
 
 	// A symbolic link to nothing is a file by every test but reading it.
@@ -507,7 +507,7 @@ func TestAnIssueWithASchemaThisBuildDoesNotReadIsRefusedByTheWriters(t *testing.
 	t.Parallel()
 
 	r := configured(t).
-		File("issues/ISU-future/README.md",
+		File(".isu/ISU-future/README.md",
 			"---\nschema: 99\nid: ISU-future\ntitle: From the future\n"+
 				"type: chore\nstate: open\nowner: dmitry\ncreated: 2026-08-31\n---\n").
 		Commit("an issue from a later isu").
@@ -530,7 +530,7 @@ func TestClaimAndTriageSurviveAnIssueTheyCannotDecode(t *testing.T) {
 	t.Parallel()
 
 	r := configured(t).
-		File("issues/ISU-broken/README.md", "no frontmatter here\n").
+		File(".isu/ISU-broken/README.md", "no frontmatter here\n").
 		Commit("a half-written issue").
 		WithRemote()
 

@@ -101,7 +101,7 @@ func TestParseLogRefusesMalformedRecords(t *testing.T) {
 			out: logRecordSeparator + strings.Join([]string{
 				"deadbeef", "", "who", "who@example.invalid", "2026-08-26T00:00:00+00:00",
 				"who", "who@example.invalid", "2026-08-26T00:00:00+00:00",
-				"subject", "", "\nnot a change", "issues/AR-7f3akq/README.md",
+				"subject", "", "\nnot a change", ".isu/AR-7f3akq/README.md",
 			}, "\x00"),
 			msg: "is not a change",
 		},
@@ -110,7 +110,7 @@ func TestParseLogRefusesMalformedRecords(t *testing.T) {
 			out: logRecordSeparator + strings.Join([]string{
 				"deadbeef", "", "who", "who@example.invalid", "2026-08-26T00:00:00+00:00",
 				"who", "who@example.invalid", "2026-08-26T00:00:00+00:00",
-				"subject", "", "\n:100644 100644 aaa M", "issues/AR-7f3akq/README.md",
+				"subject", "", "\n:100644 100644 aaa M", ".isu/AR-7f3akq/README.md",
 			}, "\x00"),
 			msg: "is not a change",
 		},
@@ -139,8 +139,8 @@ func TestParseLogOnNothingIsNoCommits(t *testing.T) {
 
 func TestLsTreeRefusesMalformedEntries(t *testing.T) {
 	for _, tc := range []struct{ name, record string }{
-		{name: "no tab", record: "100644 blob deadbeef issues/AR-7f3akq/README.md"},
-		{name: "too few fields", record: "100644 deadbeef\tissues/AR-7f3akq/README.md"},
+		{name: "no tab", record: "100644 blob deadbeef .isu/AR-7f3akq/README.md"},
+		{name: "too few fields", record: "100644 deadbeef\t.isu/AR-7f3akq/README.md"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := parseTree(tc.record + "\x00")
@@ -155,7 +155,7 @@ func TestLsTreeRefusesMalformedEntries(t *testing.T) {
 // attachments, and a submodule is not one.
 func TestLsTreeLongReadsADashAsNoSize(t *testing.T) {
 	entries, err := parseTree(
-		"160000 commit deadbeef       -\tissues/AR-7f3akq/vendor\x00")
+		"160000 commit deadbeef       -\t.isu/AR-7f3akq/vendor\x00")
 	require.NoError(t, err)
 
 	require.Len(t, entries, 1)

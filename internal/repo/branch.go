@@ -45,7 +45,7 @@ type Commit struct {
 	// Subject is the first line of its message.
 	Subject string
 	// Edits are what it did to issue files, in path order. A commit that
-	// touched nothing under issues/ has none, and is still here: a branch's
+	// touched nothing under .isu/ has none, and is still here: a branch's
 	// authorship is a fact about all of its commits.
 	Edits []Edit
 }
@@ -90,7 +90,7 @@ type Branch struct {
 	// Commits are the branch's own commits, oldest first.
 	Commits []Commit
 	// Paths is every path that differs between the base and the head, sorted.
-	// It is the whole tree and not only issues/: the evidence check in M5-S3 is
+	// It is the whole tree and not only .isu/: the evidence check in M5-S3 is
 	// precisely a question about whether anything else changed.
 	Paths []string
 	// Issues is what the branch did to each issue it touched, in id order.
@@ -99,7 +99,7 @@ type Branch struct {
 
 // Outside lists the changed paths that are not under a directory.
 //
-// Resolving a bug, a story or a chore requires a change outside issues/. That
+// Resolving a bug, a story or a chore requires a change outside .isu/. That
 // sentence is the whole of M5-S3, and this is it as a question about a diff.
 func (b *Branch) Outside(dir string) []string {
 	var out []string
