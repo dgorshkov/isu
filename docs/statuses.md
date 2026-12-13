@@ -83,6 +83,13 @@ Four annotations ride along on `in progress`:
   two people about to do the same work is worth saying and is not a reason to refuse a pull
   request.
 
+A claim is read wherever it is. In the clone that made it, it is the local branch `isu/<id>`; in
+every other clone it is the remote-tracking ref `refs/remotes/<remote>/isu/<id>`, which is what a
+fetch writes, so after a fetch a colleague's claim reads `in progress` on your board too. The board
+reads that namespace and nothing else under `refs/remotes/`. A branch is one claim however many refs
+hold it: the claimant's own branch and the ref their push left beside it are one claim, and are not
+contended with each other. A claim pushed under any other branch name is not seen.
+
 ```console
 $ isu show APP-9cx2rt
 APP-9cx2rt  Show the sign-up queue on the board

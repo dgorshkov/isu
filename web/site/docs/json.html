@@ -179,7 +179,7 @@
 <tr>
 <td><code>contended</code></td>
 <td>bool</td>
-<td>more than one branch claims it</td>
+<td>more than one branch claims it — two refs for one branch do not count</td>
 </tr>
 <tr>
 <td><code>stale</code></td>
@@ -210,7 +210,7 @@
 <p>The five fields above <code>on_trunk</code> are on every issue rather than only on <code>isu show</code>, because <code>isu ready --json | head -1</code> is meant to be the whole briefing: an agent picking work up needs the acceptance criteria or the repro before it needs anything else. The markdown body is one <code>isu show</code> away.</p>
 <p><code>status</code> is one of <code>done</code>, <code>dropped</code>, <code>awaiting triage</code>, <code>in progress</code>, <code>reopened</code> or <code>open</code>. The rows are ordered and the first match wins, so a merged issue whose claiming branch was never deleted reads <code>done</code>. <code>reopened</code> survives as the annotation above whatever status wins, so the fact is never lost.</p>
 <h2 id="claim">Claim</h2>
-<p>One branch claiming one issue. A claim is a branch whose copy of the issue says <code>resolved</code> where trunk says <code>open</code>; there is no other source.</p>
+<p>One branch claiming one issue. A claim is a branch whose copy of the issue says <code>resolved</code> where trunk says <code>open</code>; there is no other source. A branch is one claim however many refs hold it, so the claimant&#39;s own branch and the remote-tracking ref their push left are a single entry, and <code>ref</code> is the local one.</p>
 <div class="scroller" tabindex="0" role="group" aria-label="table">
 <table>
 <thead><tr>
@@ -222,7 +222,7 @@
 <tr>
 <td><code>ref</code></td>
 <td>string</td>
-<td>the claiming branch, in full</td>
+<td>the claiming ref, in full: <code>refs/heads/isu/&lt;id&gt;</code> in the clone that made the claim, <code>refs/remotes/&lt;remote&gt;/isu/&lt;id&gt;</code> in one that has only fetched it</td>
 </tr>
 <tr>
 <td><code>claimant</code></td>

@@ -119,6 +119,7 @@ open (3)
 <li><strong>contended</strong> — two branches claiming the same issue. That is a warning and not a failure:</li>
 </ul>
 <p>two people about to do the same work is worth saying and is not a reason to refuse a pull request.</p>
+<p>A claim is read wherever it is. In the clone that made it, it is the local branch <code>isu/&lt;id&gt;</code>; in every other clone it is the remote-tracking ref <code>refs/remotes/&lt;remote&gt;/isu/&lt;id&gt;</code>, which is what a fetch writes, so after a fetch a colleague&#39;s claim reads <code>in progress</code> on your board too. The board reads that namespace and nothing else under <code>refs/remotes/</code>. A branch is one claim however many refs hold it: the claimant&#39;s own branch and the ref their push left beside it are one claim, and are not contended with each other. A claim pushed under any other branch name is not seen.</p>
 <div class="scroller ran" tabindex="0" role="group" aria-label="terminal output"><pre><code>$ isu show APP-9cx2rt
 APP-9cx2rt  Show the sign-up queue on the board
 

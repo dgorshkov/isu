@@ -70,7 +70,7 @@ every consumer write the same defensive branch.
 | `resolution` | string | `wontfix`, `duplicate`, `works-as-intended` or `fixed-elsewhere` |
 | `on_trunk` | bool | its folder exists at trunk |
 | `reopened` | bool | trunk resolved it once and says open now |
-| `contended` | bool | more than one branch claims it |
+| `contended` | bool | more than one branch claims it — two refs for one branch do not count |
 | `stale` | bool | a claim on it is older than `stale_days` |
 | `claims` | array of `Claim` | the branches claiming it |
 | `elsewhere` | array of string | the non-trunk refs whose copy differs from trunk's |
@@ -90,11 +90,14 @@ as the annotation above whatever status wins, so the fact is never lost.
 ## Claim
 
 One branch claiming one issue. A claim is a branch whose copy of the issue says
-`resolved` where trunk says `open`; there is no other source.
+`resolved` where trunk says `open`; there is no other source. A branch is one
+claim however many refs hold it, so the claimant's own branch and the
+remote-tracking ref their push left are a single entry, and `ref` is the local
+one.
 
 | field | type | meaning |
 |---|---|---|
-| `ref` | string | the claiming branch, in full |
+| `ref` | string | the claiming ref, in full: `refs/heads/isu/<id>` in the clone that made the claim, `refs/remotes/<remote>/isu/<id>` in one that has only fetched it |
 | `claimant` | string | who wrote the commit that flipped the state, or empty when it was not looked up |
 | `email` | string | that author's address |
 | `commit` | string | the commit that flipped the state — the first on the branch, never its tip |

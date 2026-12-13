@@ -84,33 +84,75 @@ after it, where it helps rather than confuses.
 
 ## Known limitations, written down
 
-### The board cannot see anybody else's claims
+### The board cannot see anybody else's claims — fixed in M3-S6
 
-**This is the big one.** `isu board` reads trunk and every ref matching
-`refs/heads/` — every *local* branch. A claim is a branch pushed to the remote,
-so alice's claim reaches bob as `refs/remotes/origin/isu/<ID>`, which the board
-does not read. Bob's board shows the issue as `open` and lets him claim it.
+**This was the big one, and it is kept here as it was found because the first
+draft of the fix was argued from it.** `isu board` read trunk and every ref
+matching `refs/heads/` — every *local* branch. A claim is a branch pushed to the
+remote, so alice's claim reached bob as `refs/remotes/origin/isu/<ID>`, which
+the board did not read. Bob's board showed the issue as `open` and let him claim
+it.
 
-Contention across a team — which is the thing claiming exists to prevent — is
-therefore invisible. So is every report on somebody else's `report/*` branch.
-In these three clones the board sees **one** ref where the remote has 45, 967
-and 66.
+Contention across a team — which is the thing claiming exists to prevent — was
+therefore invisible. In these three clones the board saw **one** ref where the
+remote had 45, 967 and 66.
 
-The freshness line is the evidence that this is not what was intended: it exists
-because "two engineers looking at the same repo with different fetch ages see
-different contention" (M4-S2), and fetch age cannot affect contention at all
+The freshness line was the evidence that this was not what was intended: it
+exists because "two engineers looking at the same repo with different fetch ages
+see different contention" (M4-S2), and fetch age cannot affect contention at all
 unless remote-tracking refs feed it.
 
-Reading `refs/remotes/` as well is one line in `repo.DefaultRefPattern`, and
-what it costs is measurable: 967 `diff-tree` calls against react's trunk took
-**3.4 s**, or 3.5 ms a ref. That is within M2-S5's six-second board budget for
-react and would blow it for a repository with three thousand branches.
+Two reasons kept it from being a one-line change in M4-S8, and both were real:
 
-It is left alone here because it is not M4's to change: the ref pattern is
-M2's, and de-duplicating a claim that is both a local branch and its own
-remote-tracking ref — otherwise every claimant's own board reads their claim as
-contended with themselves — is M3's contention rule. It wants a story of its
-own, and it should get one before M5-S5 reports contention to anybody.
+- **Cost.** 967 `diff-tree` calls against react's trunk took **3.4 s**, or
+  3.5 ms a ref. That is within M2-S5's six-second board budget for react and
+  would blow it for a repository with three thousand branches.
+- **Self-contention.** A claim that is both a local branch and its own
+  remote-tracking ref would have read as two claims, so every claimant's board
+  would have said their own claim was contended with themselves.
+
+**What M3-S6 did about each.** It reads `refs/remotes/*/isu/*` beside
+`refs/heads/`, and nothing else under `refs/remotes/`. The claim namespace is
+bounded by live claims and not by branches, so react's other 966 are never
+diffed. Measured on a generated board of 5,000 issues and 200 local branches,
+beside 967 remote branches that are not claims:
+
+| what the board reads | git processes | time |
+|---|---|---|
+| `refs/heads/` and `refs/remotes/*/isu/*` | 203 | 1.55 s |
+| `refs/heads/` and every ref under `refs/remotes/` | 1,170 | 7.59 s |
+
+The second row is past the six-second budget on the machine this was built on,
+which is why the namespace is the answer and not a first step towards reading
+more. `isu board --fetch` prunes, so a claim branch deleted on the remote stops
+being read at the next fetch; a clone that never prunes pays one `diff-tree` for
+each merged claim it still has a remote-tracking ref for.
+
+For the second: a claim is keyed by its issue and its **branch name with the
+place taken off**, so `refs/heads/isu/X` and `refs/remotes/origin/isu/X` are one
+claim. A remote-tracking ref at the same commit as its local branch is not
+loaded at all, which is the claimant's own clone and costs it nothing. Where the
+tips differ — the claimant has worked since pushing, or has rebased — it is still
+one claim and the local ref speaks for it, which is why the key is the name and
+not the commit: a rebase rewrites the claim commit and leaves the branch the
+same. A second claim under a different branch name is still a second claim, and
+is still contended.
+
+**Found on the way, and not in the report: a pipeline would have been contended
+with itself.** `actions/checkout` with `fetch-depth: 0`, which is what
+`isu init --actions` writes, fetches every branch beside the merge commit it
+checks out. The pull request under review is then `HEAD` *and*
+`refs/remotes/origin/isu/<ID>`, which are one claim and not two, and a rule that
+warned every claiming pull request that it was contended with itself would be
+one nobody could leave switched on. A ref that is not a branch has no name to be
+keyed by, so that pair — and only that pair — is matched by the commit each
+claimed with.
+
+**What is still not seen.** A claim pushed to a remote under any other name, and
+a claim nobody has fetched. `isu check`'s claim warnings say the first in so
+many words. So is every report on somebody else's `report/*` branch, which is
+outside this story: those are not claims, and reading them is the same cost
+argument with a different namespace.
 
 ### fetch_warn_hours measures the repository, not the fetch
 
