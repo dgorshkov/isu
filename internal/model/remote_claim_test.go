@@ -203,6 +203,26 @@ func TestAHeadThatClaimsSomethingElseIsAnotherClaim(t *testing.T) {
 	require.Len(t, got.Claims, 2)
 }
 
+// A HEAD whose claim commit was never looked up cannot be matched by it, and is
+// left standing. An unrecognised duplicate is a warning somebody can read; a
+// claim wrongly merged into another is one nobody can see.
+func TestAHeadWithNoFirstCommitIsNotGuessedToBeAnotherClaim(t *testing.T) {
+	r, tip := claimedBy(t, "alice")
+	fetched(r, "origin", "isu/"+claimedID, tip)
+	r.DeleteBranch("isu/" + claimedID)
+
+	r.Git("checkout", "--quiet", "--detach", gittest.DefaultBranch)
+	r.Git("merge", "--quiet", "--no-ff", "-m", "merge the pull request", tip)
+
+	in := loadWith(t, r, repo.BoardSpec{Trunk: gittest.DefaultBranch, Refs: []string{"HEAD"}})
+	in.Claims = nil
+
+	got := item(t, model.Derive(in), claimedID)
+
+	require.Len(t, got.Claims, 2)
+	require.True(t, got.Contended())
+}
+
 // loadWith is load for a test that needs the board spec to say something.
 func loadWith(t *testing.T, r *gittest.Repo, spec repo.BoardSpec) model.Input {
 	t.Helper()
