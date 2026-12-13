@@ -257,7 +257,7 @@ func (s *session) headRef(ctx context.Context) (string, error) {
 
 	head := "HEAD"
 	if branch != "" {
-		head = repo.DefaultRefPattern + branch
+		head = repo.LocalBranches + branch
 	}
 
 	at, err := s.resolve(ctx, head)
@@ -375,4 +375,4 @@ func summarise(failures, warnings int) string {
 }
 
 // shortRef is a ref name as a person writes it.
-func shortRef(ref string) string { return strings.TrimPrefix(ref, repo.DefaultRefPattern) }
+func shortRef(ref string) string { return repo.ShortRef(ref) }

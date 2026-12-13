@@ -12,9 +12,6 @@ import (
 	"github.com/dgorshkov/isu/internal/issue"
 )
 
-// DefaultRefPattern is what the board reads beside trunk: every local branch.
-const DefaultRefPattern = "refs/heads/"
-
 // BoardSpec says which refs to load.
 type BoardSpec struct {
 	// Trunk is the ref the board is anchored on. Empty means HEAD.
@@ -95,6 +92,15 @@ func (b *Board) Names() []string {
 // diff-tree per other ref, and one batch. It grows linearly in refs and not at
 // all in issues, which is the assertion M2-S5 makes — the slow paths differ
 // from the fast one by process count, not by algorithm.
+//
+// "Refs" is what the patterns match, and the default patterns are chosen to
+// keep that number the size of the work in flight. Every local branch, because
+// they are the clone's own. Of the remote-tracking refs, only the claim
+// namespace — refs/remotes/*/isu/* — because a claim made in another clone
+// reaches this one as nothing else, and because the rest are other people's
+// branches: M4-S8 counted 967 of them on react, and diffing each is 3.4 s. A
+// remote-tracking branch that is a local branch at the same commit is not
+// loaded either; it is the same branch.
 func (r *Repo) LoadBoard(ctx context.Context, spec BoardSpec) (*Board, error) {
 	trunk := spec.Trunk
 	if trunk == "" {
@@ -103,7 +109,7 @@ func (r *Repo) LoadBoard(ctx context.Context, spec BoardSpec) (*Board, error) {
 
 	patterns := spec.Patterns
 	if len(patterns) == 0 {
-		patterns = []string{DefaultRefPattern}
+		patterns = DefaultRefPatterns()
 	}
 
 	refs, err := r.git.ForEachRef(ctx, patterns...)
@@ -111,6 +117,9 @@ func (r *Repo) LoadBoard(ctx context.Context, spec BoardSpec) (*Board, error) {
 		return nil, err
 	}
 
+	// Before the explicitly named refs are added, so that a twin somebody asked
+	// for by name is the one thing here that comes back.
+	refs = withoutTwins(refs)
 	refs = append(refs, named(refs, spec.Refs)...)
 
 	cache := newBlobCache()
@@ -218,7 +227,7 @@ func (r *Repo) diffRefs(
 // sameRef reports whether a full ref name is the trunk the caller named, which
 // they may have spelled short.
 func sameRef(name, trunk string) bool {
-	return name == trunk || strings.TrimPrefix(name, DefaultRefPattern) == trunk
+	return name == trunk || strings.TrimPrefix(name, LocalBranches) == trunk
 }
 
 // refIndex is one ref's issue READMEs, before any blob has been read.

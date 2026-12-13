@@ -12,6 +12,7 @@ import (
 
 	"github.com/dgorshkov/isu/internal/gitx"
 	"github.com/dgorshkov/isu/internal/issue"
+	"github.com/dgorshkov/isu/internal/repo"
 )
 
 // The branch namespaces. `isu/<ID>` is the claim — a branch there carrying
@@ -20,7 +21,7 @@ import (
 // are somebody's work on a branch, and until they claim, the board does not
 // speak for them.
 const (
-	claimBranchPrefix  = "isu/"
+	claimBranchPrefix  = repo.ClaimBranchPrefix
 	reportBranchPrefix = "report/"
 	triageBranchPrefix = "triage/"
 )

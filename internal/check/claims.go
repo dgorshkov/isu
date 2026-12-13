@@ -25,12 +25,15 @@ func init() {
 // A claim is a branch, so both of these are statements about a ref set — and a
 // ref set is only as current as the last fetch. Two engineers with different
 // fetch ages see different contention, which is an argument nobody can settle
-// from the output unless the output says which refs it read. Worse, the board
-// reads refs/heads/, so a claim that reached this clone as
-// refs/remotes/origin/isu/<ID> is not in the answer at all: that is the
-// limitation M4-S8 measured and wrote down, and until the story it asks for
-// lands, the honest thing for this rule to do is say so in the warning rather
-// than to imply it has looked everywhere.
+// from the output unless the output says which refs it read.
+//
+// The board reads two places: every local branch, and the claim namespace of
+// every remote — refs/remotes/*/isu/*, which is where a claim made in another
+// clone arrives. M4-S8 measured that it read only the first, and until M3-S6 this
+// comment said a claim somebody else pushed was not in the answer at all. What
+// is still not in it is a claim pushed under any other name, because reading
+// every remote branch is the cost M3-S6 exists to avoid; the warning says so
+// rather than implying it has looked everywhere.
 type claimCheck struct{}
 
 func (claimCheck) Name() string { return "claims" }
@@ -88,8 +91,8 @@ func reach(fetch Fetch) string {
 		return ""
 	}
 
-	return "; isu reads refs/heads/, so a claim somebody else pushed and never " +
-		"merged is not in this answer"
+	return "; isu reads refs/heads/ and refs/remotes/*/isu/*, so a claim pushed " +
+		"to a remote under any other name is not in this answer"
 }
 
 // holders renders the branches claiming an issue and who is on each.
