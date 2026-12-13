@@ -22,7 +22,7 @@ line is the evidence that this is not what was intended, since fetch age cannot 
 unless remote refs feed it. Reading `refs/remotes/` costs 3.5 ms a ref, measured. It is not fixed
 here because the ref pattern is M2's and the self-contention it would cause — a claimant's own
 board reading their local branch and its remote-tracking twin as two claims — is M3's. **It wants
-a story of its own, and it should get one before M5-S5 reports contention to anybody.**
+a story of its own, and it should get one before M5-S5 reports contention to anybody.** **Closed** by M3-S6 (ISU-xrbv13).
 **Branch** `isu/M4-S8-field-notes`
 **Why** Everything so far has run against fixtures written by the same person who wrote the
 assumptions. This is the first story where the world gets a vote, and it is deliberately

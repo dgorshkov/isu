@@ -39,7 +39,9 @@ claim that reached this clone as `refs/remotes/origin/isu/<ID>` is invisible —
 for a story of its own "before M5-S5 reports contention to anybody". That story has not been
 written and this milestone did not invent it: instead every contention and staleness warning
 says which refs it read, so a local run that disagrees with CI is self-explaining rather than
-confidently wrong. **The story is still wanted, and the proposal is in the pull request.**
+confidently wrong. **The story is still wanted, and the proposal is in the pull request.** **Superseded** by
+M3-S6, which reads `refs/remotes/*/isu/*` and so made the clause above say something narrower:
+`isu check`'s caveat now names what it still does not read.
 
 **The branch is not the one the working agreement names.** A branch carrying several stories is named for the
 range and its subject — `isu/M5-S1-S7-checks` — and this work was done on

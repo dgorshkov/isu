@@ -192,12 +192,43 @@
 exit status 128: fatal: Not a valid object name refs/heads/nope</code></pre></div>
 <p>which tells somebody who typed one flag about four they have never heard of. It now leads with <code>cannot read refs/heads/nope as trunk</code> and keeps git&#39;s sentence after it, where it helps rather than confuses. <code>TestARefThatDoesNotResolveNamesTheRefAndNotThePlumbing</code> is the regression test.</p>
 <h2 id="known-limitations-written-down">Known limitations, written down</h2>
-<h3 id="the-board-cannot-see-anybody-else-s-claims">The board cannot see anybody else&#39;s claims</h3>
-<p><strong>This is the big one.</strong> <code>isu board</code> reads trunk and every ref matching <code>refs/heads/</code> — every <em>local</em> branch. A claim is a branch pushed to the remote, so alice&#39;s claim reaches bob as <code>refs/remotes/origin/isu/&lt;ID&gt;</code>, which the board does not read. Bob&#39;s board shows the issue as <code>open</code> and lets him claim it.</p>
-<p>Contention across a team — which is the thing claiming exists to prevent — is therefore invisible. So is every report on somebody else&#39;s <code>report/*</code> branch. In these three clones the board sees <strong>one</strong> ref where the remote has 45, 967 and 66.</p>
-<p>The freshness line is the evidence that this is not what was intended: it exists because &#34;two engineers looking at the same repo with different fetch ages see different contention&#34; (M4-S2), and fetch age cannot affect contention at all unless remote-tracking refs feed it.</p>
-<p>Reading <code>refs/remotes/</code> as well is one line in <code>repo.DefaultRefPattern</code>, and what it costs is measurable: 967 <code>diff-tree</code> calls against react&#39;s trunk took <strong>3.4 s</strong>, or 3.5 ms a ref. That is within M2-S5&#39;s six-second board budget for react and would blow it for a repository with three thousand branches.</p>
-<p>It is left alone here because it is not M4&#39;s to change: the ref pattern is M2&#39;s, and de-duplicating a claim that is both a local branch and its own remote-tracking ref — otherwise every claimant&#39;s own board reads their claim as contended with themselves — is M3&#39;s contention rule. It wants a story of its own, and it should get one before M5-S5 reports contention to anybody.</p>
+<h3 id="the-board-cannot-see-anybody-else-s-claims-fixed-in-m3-s6">The board cannot see anybody else&#39;s claims — fixed in M3-S6</h3>
+<p><strong>This was the big one, and it is kept here as it was found because the first draft of the fix was argued from it.</strong> <code>isu board</code> read trunk and every ref matching <code>refs/heads/</code> — every <em>local</em> branch. A claim is a branch pushed to the remote, so alice&#39;s claim reached bob as <code>refs/remotes/origin/isu/&lt;ID&gt;</code>, which the board did not read. Bob&#39;s board showed the issue as <code>open</code> and let him claim it.</p>
+<p>Contention across a team — which is the thing claiming exists to prevent — was therefore invisible. In these three clones the board saw <strong>one</strong> ref where the remote had 45, 967 and 66.</p>
+<p>The freshness line was the evidence that this was not what was intended: it exists because &#34;two engineers looking at the same repo with different fetch ages see different contention&#34; (M4-S2), and fetch age cannot affect contention at all unless remote-tracking refs feed it.</p>
+<p>Two reasons kept it from being a one-line change in M4-S8, and both were real:</p>
+<ul>
+<li><strong>Cost.</strong> 967 <code>diff-tree</code> calls against react&#39;s trunk took <strong>3.4 s</strong>, or</li>
+</ul>
+<p>3.5 ms a ref. That is within M2-S5&#39;s six-second board budget for react and would blow it for a repository with three thousand branches.</p>
+<ul>
+<li><strong>Self-contention.</strong> A claim that is both a local branch and its own</li>
+</ul>
+<p>remote-tracking ref would have read as two claims, so every claimant&#39;s board would have said their own claim was contended with themselves.</p>
+<p><strong>What M3-S6 did about each.</strong> It reads <code>refs/remotes/*/isu/*</code> beside <code>refs/heads/</code>, and nothing else under <code>refs/remotes/</code>. The claim namespace is bounded by live claims and not by branches, so react&#39;s other 966 are never diffed. Measured on a generated board of 5,000 issues and 200 local branches, beside 967 remote branches that are not claims:</p>
+<div class="scroller" tabindex="0" role="group" aria-label="table">
+<table>
+<thead><tr>
+<th>what the board reads</th>
+<th>git processes</th>
+<th>time</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>refs/heads/</code> and <code>refs/remotes/*/isu/*</code></td>
+<td>203</td>
+<td>1.55 s</td>
+</tr>
+<tr>
+<td><code>refs/heads/</code> and every ref under <code>refs/remotes/</code></td>
+<td>1,170</td>
+<td>7.59 s</td>
+</tr>
+</tbody></table></div>
+<p>The second row is past the six-second budget on the machine this was built on, which is why the namespace is the answer and not a first step towards reading more. <code>isu board --fetch</code> prunes, so a claim branch deleted on the remote stops being read at the next fetch; a clone that never prunes pays one <code>diff-tree</code> for each merged claim it still has a remote-tracking ref for.</p>
+<p>For the second: a claim is keyed by its issue and its <strong>branch name with the place taken off</strong>, so <code>refs/heads/isu/X</code> and <code>refs/remotes/origin/isu/X</code> are one claim. A remote-tracking ref at the same commit as its local branch is not loaded at all, which is the claimant&#39;s own clone and costs it nothing. Where the tips differ — the claimant has worked since pushing, or has rebased — it is still one claim and the local ref speaks for it, which is why the key is the name and not the commit: a rebase rewrites the claim commit and leaves the branch the same. A second claim under a different branch name is still a second claim, and is still contended.</p>
+<p><strong>Found on the way, and not in the report: a pipeline would have been contended with itself.</strong> <code>actions/checkout</code> with <code>fetch-depth: 0</code>, which is what <code>isu init --actions</code> writes, fetches every branch beside the merge commit it checks out. The pull request under review is then <code>HEAD</code> <em>and</em> <code>refs/remotes/origin/isu/&lt;ID&gt;</code>, which are one claim and not two, and a rule that warned every claiming pull request that it was contended with itself would be one nobody could leave switched on. A ref that is not a branch has no name to be keyed by, so that pair — and only that pair — is matched by the commit each claimed with.</p>
+<p><strong>What is still not seen.</strong> A claim pushed to a remote under any other name, and a claim nobody has fetched. <code>isu check</code>&#39;s claim warnings say the first in so many words. So is every report on somebody else&#39;s <code>report/*</code> branch, which is outside this story: those are not claims, and reading them is the same cost argument with a different namespace.</p>
 <h3 id="fetch-warn-hours-measures-the-repository-not-the-fetch">fetch_warn_hours measures the repository, not the fetch</h3>
 <p>Freshness is the age of the newest remote-tracking ref, which is what M4-S2 asks for in as many words. In a repository nobody has pushed to for a week it warns that the fetch is stale one second after fetching: react was cloned minutes before the run and read <code>remote refs 3d ago — older than 24h, run with --fetch</code>, because react&#39;s newest branch had not moved in three days.</p>
 <p>The words and the intent diverge on a quiet repository. What would measure fetch age is the mtime of <code>.git/FETCH_HEAD</code>, which is a fact about this clone rather than about the project. Recorded rather than changed, because the current behaviour is what M4-S2 specified and the amendment belongs in the <a href="design.html">design record</a> first.</p>

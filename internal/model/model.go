@@ -79,7 +79,9 @@ type Item struct {
 	// annotation rather than only a status, so that the fact survives losing
 	// the precedence contest to in progress.
 	Reopened bool
-	// Claims are the branches claiming this issue, in ref-name order.
+	// Claims are the branches claiming this issue, in ref-name order. A branch
+	// is one claim however many refs hold it: the claimant's own branch and the
+	// remote-tracking ref their push left are one.
 	Claims []Claim
 	// Elsewhere names the non-trunk refs whose copy of this issue differs from
 	// trunk's: the branch an untriaged report is on, the branches claiming it,
@@ -269,6 +271,11 @@ func (d *deriver) collect() {
 				item.Claims = append(item.Claims, d.claim(ref))
 			}
 		}
+	}
+
+	// Last, because which refs are one claim is a question about all of them.
+	for _, item := range d.board.Items {
+		item.Claims = settle(item.Claims)
 	}
 }
 

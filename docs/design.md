@@ -191,12 +191,41 @@ delete the branch** — a one-word command must not throw away work. What it rel
 claim; what it leaves is an ordinary branch the board says nothing about. Claims are advisory
 for humans and binding for agents.
 
+**A claim is seen from every clone that fetches it, and that was a story of its own.** A claim is
+a branch pushed to the remote, so it reaches every other clone as
+`refs/remotes/<remote>/isu/<ID>` and as nothing else. The board read `refs/heads/` only until M3-S6,
+which made a claim invisible to everybody but the claimant: the lock held, because the push is the
+compare-and-swap, and the warning did not. It now reads `refs/remotes/*/isu/*` beside the local
+branches, and the three decisions in it are worth keeping where the next person will look:
+
+- **Only that namespace.** The board diffs every ref it reads against trunk, so the cost of reading
+  remote refs is the number it reads. Measured on 5,000 issues and 967 remote branches that are not
+  claims: 203 git processes and 1.55 s for the claim namespace, 1,170 and 7.59 s for all of
+  `refs/remotes/`, which is past the budget. The claim namespace is bounded by live claims, and
+  `--fetch` prunes the ones the remote has deleted.
+- **A claim is keyed by its issue and its branch name with the place taken off**, so the
+  claimant's own branch and the remote ref their push left are one claim and not two. The key is the
+  name rather than the commit because a rebase rewrites the claim commit and leaves the branch the
+  same; where the two differ the local ref speaks for the claim. A remote-tracking ref at the same
+  commit as its local branch is not loaded at all. A second claim under another branch name is a
+  second claim.
+- **A ref that is not a branch is matched by its claim commit.** A pipeline checks out a merge
+  commit and fetches every branch, so the pull request is `HEAD` and also `origin/isu/<ID>`. That
+  pair, and only that pair, is one claim because the claim commit is the same; two branches under
+  two names are never merged this way.
+
+What it still cannot see is a claim pushed to a remote under any other name, which is why a warning
+about claims says which refs it read.
+
 **A claim is released when the work lands, and there is no sweep.** Terminal trunk state wins the
 [precedence table](statuses.html), so a merged issue reads `done` whatever its branch still says,
-and the branch is the forge's to delete on merge. Nothing outside `refs/heads/*` accumulates, so
-nothing has to remember to tidy it — where the earlier draft needed a CI job to delete
+and the branch is the forge's to delete on merge. Nothing outside `refs/heads/*` is *pushed*, so
+nothing has to remember to tidy it on the remote — where the earlier draft needed a CI job to delete
 `refs/claims/<ID>`, without which contention reporting would flag a stale claim on every
-finished issue for the life of the repository.
+finished issue for the life of the repository. A clone that has fetched a claim keeps a
+remote-tracking ref for it until it prunes, which `--fetch` does; the precedence table makes that
+harmless to the answer, since a merged claim reads `done` whatever refs still say it is claimed, and
+costs one `diff-tree` a board for each such ref.
 
 **Nothing here pushes outside `refs/heads/*`.** The remotes that refuse other namespaces are not
 a special case, there is no `--no-claim` degraded mode to build, and a rejected push is

@@ -3,6 +3,7 @@ package repo_test
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"runtime"
 	"testing"
 	"time"
@@ -219,6 +220,61 @@ func TestLoadBoardOver200BranchesIsFast(t *testing.T) {
 	require.Len(t, board.Names(), perfBranches)
 	withinBudget(t, fmt.Sprintf("LoadBoard over %d issues and %d branches",
 		perfIssues, perfBranches), took, boardBudget)
+}
+
+// M3-S6 reads the claim namespace of the remote-tracking refs, and the whole
+// argument for doing it that way is what it does not read. The board diffs every
+// ref it reads against trunk at about 3.5 ms a ref, so reading all of
+// refs/remotes/ is 3.4 s on the 967 branches facebook/react carries — within
+// this budget there, and past it for a repository with three thousand. This
+// builds react's shape: 967 remote branches that are not claims, and twenty that
+// are, beside the 200 local branches the gate above already holds the board to.
+//
+// The process count is the assertion that prevents the regression. The remote
+// branches that are not claims must cost nothing at all, whatever their number.
+func TestLoadBoardWithAThousandRemoteBranchesAndTwentyClaimsIsFast(t *testing.T) {
+	const (
+		remoteBranches = 967
+		remoteClaims   = 20
+	)
+
+	r := gittest.Generate(t, gittest.Spec{Issues: perfIssues, Branches: perfBranches})
+	tip := r.Git("rev-parse", r.Branches()[0])
+
+	remote := filepath.Join(r.Dir(), ".git", "refs", "remotes", "origin")
+	require.NoError(t, os.MkdirAll(filepath.Join(remote, "isu"), 0o755))
+
+	// What a fetch writes, which is a loose file holding a commit id.
+	for n := range remoteBranches {
+		require.NoError(t, os.WriteFile(
+			filepath.Join(remote, fmt.Sprintf("feature-%04d", n)), []byte(tip+"\n"), 0o644))
+	}
+
+	for n := range remoteClaims {
+		require.NoError(t, os.WriteFile(
+			filepath.Join(remote, "isu", fmt.Sprintf("ISU-claim%02d", n)), []byte(tip+"\n"), 0o644))
+	}
+
+	loader := open(t, r)
+	started := time.Now()
+
+	board, err := loader.LoadBoard(t.Context(), repo.BoardSpec{Trunk: gittest.DefaultBranch})
+	require.NoError(t, err)
+
+	took := time.Since(started)
+
+	// A count and not Len, which on failure prints every one of the names.
+	require.Equal(t, perfBranches+remoteClaims, len(board.Names()),
+		"the local branches and the claims, and none of the other remote branches")
+
+	// One for-each-ref, one ls-tree for trunk, one diff-tree for every ref
+	// read, and one batch. The 967 branches that are not claims are in none of
+	// them.
+	require.Equal(t, int64(perfBranches+remoteClaims+3), loader.Processes(),
+		"%d remote branches that are not claims must not be diffed", remoteBranches)
+
+	withinBudget(t, fmt.Sprintf("LoadBoard over %d issues, %d branches, %d remote branches and %d claims",
+		perfIssues, perfBranches, remoteBranches, remoteClaims), took, boardBudget)
 }
 
 // Linear in refs, and flat in issues. Three sizes say both things at once:

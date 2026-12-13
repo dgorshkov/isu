@@ -95,16 +95,18 @@ Saying `resolved` before the work is done is deliberate. A branch is a proposal,
 trunk is where state is true. Until the branch merges, what reads that proposal is a board that
 renders it as `in progress`, with the claimant and the age of the claim beside it.
 
-**One half of that is not true across a team yet, and this is a better place to read it than
-page seven.** The lock is real: two claimants write two different commits, so the second push is
-refused and nobody does the work twice. The *warning* is not. `isu board` reads trunk and every
-local branch, and a colleague's claim arrives as `refs/remotes/origin/isu/<id>`, which the board
-does not read at all — so their claim is invisible to you, and yours to them, until one of them
-merges. [What running isu against real repositories found](docs/field-notes.html) has it written
-down with the measurement beside it: reading remote-tracking refs too is one line in the ref
-pattern and cost 3.4 s over react's 967 refs, and it wants a story of its own rather than a
-patch, because a claimant's board would otherwise read their own claim as contending with
-itself.
+**Across a team the warning needs a fetch, and it has one limit.** The lock is real: two
+claimants write two different commits, so the second push is refused and nobody does the work
+twice. The warning needs a fetch. A colleague's claim reaches your clone as
+`refs/remotes/origin/isu/<id>`, and `isu board` reads that namespace beside your local branches,
+so after a fetch their claim says `in progress` on your board too, with their name beside it —
+and your own claim, which is both a branch and the remote ref your push left, is one claim and
+not two. It reads that namespace and nothing else under `refs/remotes/`, on purpose: every ref
+the board reads is compared with trunk, and [what running isu against real
+repositories found](docs/field-notes.html) is that reading every remote branch took 7.6 s on a
+5,000-issue board with react's 967 of them, against 1.6 s for the claims alone. What it cannot see is a claim pushed under
+any other name, and one nobody has fetched yet; the line at the foot of every board says how old
+your fetch is.
 
 The second card is the same shape of branch, one merge later. Nothing in that issue's file
 changed between the two: `state: resolved` was written once, by `isu claim`, before any of the

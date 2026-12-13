@@ -111,8 +111,8 @@ func TestAWarningAboutClaimsSaysWhichRefsItRead(t *testing.T) {
 	require.Contains(t, stale.Message, "hours old")
 	require.Contains(t, stale.Message, "--fetch")
 	require.Contains(t, stale.Message, "refs/heads/",
-		"a claim somebody else pushed is not in this answer, and the warning "+
-			"says so rather than implying it looked everywhere")
+		"what the warning read is named, so that it does not imply it looked "+
+			"everywhere — and what it did not read is TestTheCaveatSaysWhatIsReadNow...")
 }
 
 func TestTheClaimRulesAreAboutRefsAndSoAreInTheTreeScope(t *testing.T) {

@@ -25,3 +25,10 @@ is where what they mean is decided" — and what they mean is nothing: the Claim
 rewritten in #7 to claim by branching and flipping the state, so there is no `refs/claims/`
 namespace to read. `gitx.ForEachRef` can still list one, which is a general wrapper doing its
 job rather than a loose end.
+
+**M3-S6 was added after this milestone closed, and is the reason it is not quite closed.** M4-S8
+measured that the board cannot see a claim another clone pushed, and said the contention rule
+that would have to change to fix it — a claimant's own board reading their local branch and its
+remote-tracking twin as two claims — was this milestone's. It was, and it is: a claim is now keyed
+by its issue and its branch name with the place taken off, and `settle` in `internal/model` is
+the whole of it. Nothing M3-S1 to M3-S5 decided was changed.

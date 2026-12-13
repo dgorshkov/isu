@@ -2,7 +2,6 @@ package check
 
 import (
 	"sort"
-	"strings"
 
 	"github.com/dgorshkov/isu/internal/issue"
 	"github.com/dgorshkov/isu/internal/repo"
@@ -136,4 +135,4 @@ func readmePath(id string) string {
 }
 
 // shortRef is a ref name as a person writes it.
-func shortRef(ref string) string { return strings.TrimPrefix(ref, repo.DefaultRefPattern) }
+func shortRef(ref string) string { return repo.ShortRef(ref) }
